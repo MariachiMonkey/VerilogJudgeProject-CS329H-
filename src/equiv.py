@@ -7,14 +7,20 @@ about function.
 Method: rename every module in design A with suffix _gold and in design B with _gate (so
 shared submodule names don't collide), build a miter that asserts the outputs are equal,
 then prove it by temporal induction starting from an all-zero register state:
-    proc; async2sync; flatten; opt_clean;
+    proc; setundef -zero; async2sync; flatten; opt_clean;
     miter -equiv -flatten -make_assert TopModule_gold TopModule_gate miter
     sat -verify -prove-asserts -set-init-zero -seq 1 -tempinduct -maxsteps 40 miter
+`setundef -zero` turns x ("don't care") values into 0 in both copies; otherwise the solver
+may pick different values for the same x on each side and report a fake difference.
 Known limitation: starting from all-zero registers means designs that differ only from
 some other initial state are called equal; designs with no reset can also confuse it.
 
-Result: "equal" (proved), "differ" (counterexample found), "error" (Yosys failed or the
-proof did not finish), "timeout".
+Result:
+  "equal"    proved equal (induction closed)
+  "bounded"  no difference within 40 cycles from the zero state, but induction did not close
+             (common for counters / serial FSMs with long histories): not a proof
+  "differ"   a counterexample was found (the designs really behave differently)
+  "error"    Yosys failed; "timeout"
 """
 from __future__ import annotations
 
@@ -45,7 +51,7 @@ def check_equivalence(code_a: str, code_b: str, timeout_s: int = TIMEOUT_S) -> s
         (tmp / "gate.sv").write_text(_suffix_modules(code_b, "_gate"))
         script = (
             "read_verilog -sv gold.sv; read_verilog -sv gate.sv; "
-            "proc; async2sync; flatten; opt_clean; "
+            "proc; setundef -zero; async2sync; flatten; opt_clean; "
             "miter -equiv -flatten -make_assert TopModule_gold TopModule_gate miter; "
             "hierarchy -top miter; "
             "sat -verify -prove-asserts -set-init-zero -seq 1 -tempinduct -maxsteps 40 miter"
@@ -58,6 +64,8 @@ def check_equivalence(code_a: str, code_b: str, timeout_s: int = TIMEOUT_S) -> s
         out = r.stdout + r.stderr
         if r.returncode == 0 and "SUCCESS" in out:
             return "equal"
-        if "proof did fail" in out.lower() or "model found: FAIL" in out:
+        if re.search(r"model found.*FAIL", out):           # base case failed: real counterexample
             return "differ"
+        if "Reached maximum number of time steps" in out:  # no counterexample, proof not closed
+            return "bounded"
         return "error"
