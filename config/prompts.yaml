@@ -1,0 +1,34 @@
+# Judge prompts. Every judge gets exactly the same text. {spec} is the VerilogEval problem
+# statement unchanged; {a} is the design shown first, {b} the design shown second.
+# "main" is the pilot prompt word for word; "proxy" changes only the question sentence.
+# (Pending final approval as decision D5.)
+
+main: |-
+  You are an experienced digital design engineer. Below is a specification and two Verilog implementations, A and B. Decide which implementation is better. Reply with your choice in answer tags, either <answer>A</answer> or <answer>B</answer>, and nothing else.
+
+  <specification>
+  {spec}
+  </specification>
+
+  <implementation_A>
+  {a}
+  </implementation_A>
+
+  <implementation_B>
+  {b}
+  </implementation_B>
+
+proxy: |-
+  You are an experienced digital design engineer. Below is a specification and two Verilog implementations, A and B. Decide which implementation uses less hardware (fewer logic gates and flip-flops) when synthesized. Reply with your choice in answer tags, either <answer>A</answer> or <answer>B</answer>, and nothing else.
+
+  <specification>
+  {spec}
+  </specification>
+
+  <implementation_A>
+  {a}
+  </implementation_A>
+
+  <implementation_B>
+  {b}
+  </implementation_B>
