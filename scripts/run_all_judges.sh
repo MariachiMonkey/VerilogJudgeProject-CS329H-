@@ -11,7 +11,7 @@ JUDGES="${*:-$($PY -c 'from src.judges import load_judges; print(" ".join(load_j
 for j in $JUDGES; do
   (
     for f in $JOBS; do
-      $PY -m src.run_judges --jobs "data/derived/jobs/$f.jsonl" --judges "$j"
+      $PY -m src.run_judges --jobs "data/derived/jobs/$f.jsonl" --judges "$j" --retry-truncated
     done
   ) > "$LOGDIR/$j.log" 2>&1 &
   echo "started $j (pid $!) -> $LOGDIR/$j.log"

@@ -224,6 +224,7 @@ messy/Prob143_fsm_onehot/E2_extra_wires,messy,Prob143_fsm_onehot,glm-4.6,glm-4.6
 messy/Prob143_fsm_onehot/E6_cram_format,messy,Prob143_fsm_onehot,glm-4.6,glm-4.6/Prob143_fsm_onehot/9,glm-4.6/Prob143_fsm_onehot/9,20,20,655,645,TopModule,E6_cram_format,proved
 messy/Prob143_fsm_onehot/E7_ports_1995,messy,Prob143_fsm_onehot,glm-4.6,glm-4.6/Prob143_fsm_onehot/9,glm-4.6/Prob143_fsm_onehot/9,20,20,655,688,TopModule,E7_ports_1995,proved
 messy/Prob143_fsm_onehot/E9_bit_blast,messy,Prob143_fsm_onehot,glm-4.6,glm-4.6/Prob143_fsm_onehot/9,glm-4.6/Prob143_fsm_onehot/9,20,20,655,931,TopModule,E9_bit_blast,proved
+messy/Prob144_conwaylife/E7_ports_1995,messy,Prob144_conwaylife,CodeV-R1-RL,CodeV-R1-RL/Prob144_conwaylife/8,CodeV-R1-RL/Prob144_conwaylife/8,8385,8385,1429,1447,TopModule,E7_ports_1995,proved
 messy/Prob146_fsm_serialdata/E1_generic_names,messy,Prob146_fsm_serialdata,deepseek-chat,deepseek-chat/Prob146_fsm_serialdata/6,deepseek-chat/Prob146_fsm_serialdata/6,57,57,1250,1135,TopModule,E1_generic_names,proved
 messy/Prob146_fsm_serialdata/E2_extra_wires,messy,Prob146_fsm_serialdata,deepseek-chat,deepseek-chat/Prob146_fsm_serialdata/6,deepseek-chat/Prob146_fsm_serialdata/6,57,57,1250,1332,TopModule,E2_extra_wires,proved
 messy/Prob146_fsm_serialdata/E3_redundant_branch,messy,Prob146_fsm_serialdata,deepseek-chat,deepseek-chat/Prob146_fsm_serialdata/6,deepseek-chat/Prob146_fsm_serialdata/6,57,57,1250,1375,TopModule,E3_redundant_branch,proved

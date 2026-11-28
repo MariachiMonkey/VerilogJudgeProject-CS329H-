@@ -31,7 +31,7 @@ from pathlib import Path
 
 from .common import WORK_DIR, tool
 
-TIMEOUT_S = 300  # generous so results do not depend on machine load
+TIMEOUT_S = 900  # popcount255 needs ~150 s alone; 900 s keeps results independent of machine load
 _MODULE_RE = re.compile(r"\bmodule\s+(\w+)")
 
 

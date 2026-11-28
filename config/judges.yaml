@@ -37,11 +37,12 @@ judges:
     vendor: gemini
     model: gemini-4-neon
     effort: medium
-    max_tokens: 16000
-    concurrency: 8
+    max_tokens: 64000
+    # raised from 16000 on 11/28: 19 Neon proxy calls hit the cap mid-thought; truncated calls re-run
+    concurrency: 4   # lowered: Google spend-based rate limit (429) on new prepaid accounts
   gemini-3.8-flash:
     vendor: gemini
     model: gemini-3.8-flash
     effort: medium
-    max_tokens: 16000
-    concurrency: 8
+    max_tokens: 64000
+    concurrency: 4   # lowered: Google spend-based rate limit (429) on new prepaid accounts

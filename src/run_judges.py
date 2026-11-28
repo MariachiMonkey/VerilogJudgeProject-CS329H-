@@ -31,19 +31,32 @@ from .judges import ask, load_judges
 RAW_DIR = RESULTS_DIR / "judge_raw"
 
 
-def _finished_ids(path: Path) -> set[str]:
-    """Job ids with a saved record and no error."""
+TRUNCATED = ("max_tokens", "MAX_TOKENS", "incomplete:max_output_tokens")
+
+
+def is_truncated(r: dict) -> bool:
+    """True if the reply was cut off by the output-token ceiling before an answer."""
+    return r.get("answer") is None and any(t in str(r.get("stop_reason")) for t in TRUNCATED)
+
+
+def _finished_ids(path: Path, retry_truncated: bool = False) -> set[str]:
+    """Job ids with a saved record and no error (and, optionally, not truncated).
+
+    A job can have several records (retries are appended). Analysis keeps, per job, the
+    latest record with a valid answer, else the latest record (see src/analysis loading).
+    """
     if not path.exists():
         return set()
-    return {r["job_id"] for r in read_jsonl(path) if not r.get("error")}
+    return {r["job_id"] for r in read_jsonl(path)
+            if not r.get("error") and not (retry_truncated and is_truncated(r))}
 
 
-def run(jobs_path: Path, judge: str, limit: int | None = None) -> Path:
+def run(jobs_path: Path, judge: str, limit: int | None = None, retry_truncated: bool = False) -> Path:
     """Run every unfinished job in `jobs_path` on one judge; return the output path."""
     cfg = load_judges()[judge]
     out = RAW_DIR / judge / f"{jobs_path.stem}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
-    done = _finished_ids(out)
+    done = _finished_ids(out, retry_truncated)
     todo = [j for j in read_jsonl(jobs_path) if j["job_id"] not in done]
     if limit:
         todo = todo[:limit]
@@ -71,9 +84,11 @@ def main() -> None:
     ap.add_argument("--jobs", type=Path, required=True)
     ap.add_argument("--judges", nargs="+", required=True, choices=sorted(load_judges()))
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--retry-truncated", action="store_true",
+                    help="also re-run jobs whose reply hit the output-token ceiling")
     args = ap.parse_args()
     for judge in args.judges:
-        run(args.jobs, judge, args.limit)
+        run(args.jobs, judge, args.limit, args.retry_truncated)
 
 
 if __name__ == "__main__":

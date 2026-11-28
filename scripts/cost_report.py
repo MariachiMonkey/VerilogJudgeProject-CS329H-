@@ -12,7 +12,7 @@ from collections import defaultdict
 
 PRICES = {"haiku-5.5": (0.10, 0.50), "opus-5.5": (4, 20), "gpt-6.2-astra": (8, 40),
           "gpt-6.2-sol": (2, 10), "gemini-4-neon": (3, 15), "gemini-3.8-flash": (0.75, 3.75)}
-EXPECTED_CALLS = 4570  # Option A, per judge (all job files)
+EXPECTED_CALLS = 4556  # per judge: all study job files (messy has 338 pairs), dry run excluded
 
 here = os.path.dirname(os.path.abspath(__file__))
 raw = os.path.join(here, "..", "results", "judge_raw")
