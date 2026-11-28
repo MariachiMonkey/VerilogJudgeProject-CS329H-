@@ -31,7 +31,7 @@ from pathlib import Path
 
 from .common import WORK_DIR, tool
 
-TIMEOUT_S = 120
+TIMEOUT_S = 300  # generous so results do not depend on machine load
 _MODULE_RE = re.compile(r"\bmodule\s+(\w+)")
 
 

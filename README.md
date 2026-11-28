@@ -80,3 +80,10 @@ Code/
   every cell (gate, mux, flip-flop) counted as 1. It is a technology-independent proxy,
   not a standard-cell area. Pure-wiring designs have 0 cells.
 - Equivalence checks start from an all-zero register state (known limitation).
+
+## Pair previews
+
+`pairs_preview/*.md` shows every pair a judge sees (both designs, cells, lengths, edit and
+proof status). These files contain EAHC-generated sample code, which has no license; they
+are included only because this repository is private and shared for grading. Do not
+redistribute them.

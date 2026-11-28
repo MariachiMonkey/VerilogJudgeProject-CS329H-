@@ -157,6 +157,18 @@ def _numeric_range(rng: str) -> tuple[int, int] | None:
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+def _line_indent(code: str, pos: int) -> str:
+    """Leading whitespace of the line containing position `pos`."""
+    start = code.rfind("\n", 0, pos) + 1
+    return re.match(r"[ \t]*", code[start:]).group(0)
+
+
+def _indent_rest(text: str, indent: str) -> str:
+    """Prefix every line after the first with `indent`, so inserted code keeps the layout."""
+    lines = text.split("\n")
+    return "\n".join([lines[0]] + [indent + ln for ln in lines[1:]])
+
+
 def _replace_ident(code: str, old: str, new: str) -> str:
     return re.sub(rf"(?<![A-Za-z0-9_$'`]){re.escape(old)}(?![A-Za-z0-9_$])", new, code)
 
@@ -212,7 +224,8 @@ def extra_wires(code: str) -> str | None:
         k += 1
         t = f"tmp_{k}"
         sp = f"{width} " if width else ""
-        return f"wire {sp}{t};\nassign {t} = {rhs};\nassign {lhs} = {t};"
+        return _indent_rest(f"wire {sp}{t};\nassign {t} = {rhs};\nassign {lhs} = {t};",
+                            _line_indent(m.string, m.start()))
 
     out = re.sub(r"\bassign\s+([^=;{]+?)\s*=\s*([^;]+);", repl, code)
     return out if k else None
@@ -361,7 +374,9 @@ def ports_1995(code: str) -> str | None:
     if not ports or span is None or hdr is None:
         return None
     names = ", ".join(p["name"] for p in ports)
-    decls = "\n".join(f"{p['spec']} {p['name']}{(' ' + p['unpacked']) if p['unpacked'] else ''};" for p in ports)
+    body_line = re.search(r"\n([ \t]+)\S", code[hdr.end:])
+    ind = body_line.group(1) if body_line else "  "
+    decls = "\n".join(f"{ind}{p['spec']} {p['name']}{(' ' + p['unpacked']) if p['unpacked'] else ''};" for p in ports)
     new = code[:span[0]] + names + code[span[1]:]
     shift = len(new) - len(code)
     hdr_end = hdr.end + shift
@@ -461,14 +476,17 @@ def _case_to_if_once(code: str) -> str | None:
             i = st_end
         if not items:
             return None
+        ind = _line_indent(code, m.start())
+        inner = ind + "  "
         parts = []
         for k, (labels, stmt) in enumerate(items):
-            cond = " || ".join(f"({sel}) == ({lab})" for lab in labels)
+            wrap = lambda t: t if re.fullmatch(rf"{_IDENT}(\[[^\]]*\])?|\d*'?[sS]?[bBoOdDhH]?[0-9a-fA-F_xXzZ?]+", t) else f"({t})"
+            cond = " || ".join(f"{wrap(sel)} == {wrap(lab)}" for lab in labels)
             kw = "if" if k == 0 else "else if"
-            parts.append(f"{kw} ({cond}) begin\n{stmt}\nend")
+            parts.append(f"{kw} ({cond}) begin\n{inner}{stmt}\n{ind}end")
         if default is not None:
-            parts.append(f"else begin\n{default}\nend")
-        return code[:m.start()] + "\n".join(parts) + code[end:]
+            parts.append(f"else begin\n{inner}{default}\n{ind}end")
+        return code[:m.start()] + f"\n{ind}".join(parts) + code[end:]
     return None
 
 
@@ -511,7 +529,7 @@ def bit_blast(code: str) -> str | None:
             e = re.sub(rf"(?<![A-Za-z0-9_$])({_IDENT})(?![A-Za-z0-9_$])", rf"\1[{b}]", rhs)
             lines.append(f"assign {lhs}[{b}] = {e};")
         n += 1
-        return "\n".join(lines)
+        return _indent_rest("\n".join(lines), _line_indent(m.string, m.start()))
 
     out = re.sub(r"\bassign\s+([^=;{\[]+?)\s*=\s*([^;]+);", repl, code)
     out2 = _decode_comparisons(out, rng)

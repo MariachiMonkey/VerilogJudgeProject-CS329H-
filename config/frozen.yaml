@@ -1,0 +1,41 @@
+# Pair-selection settings, decided from cell counts only, before any judge was run
+# (decided with Mihir on 2026-11-28). Changing anything here changes the experiment.
+
+seed: 329
+
+area:
+  measure: yosys_cells_nofsm      # results/hw_results_nofsm.csv: synth -nofsm (FSM encoding as written)
+  exclude_latches: true           # designs that infer a latch are left out of every pair type
+
+natural:                          # Hyp. 1, proxy test, Hyp. 2 position effect
+  same_model_only: true
+  min_cells_smaller: 10
+  min_cell_ratio: 1.25
+  pairs_per_model_problem: 1      # one random qualifying pair per (model, problem)
+
+identical:                        # Hyp. 2: smaller design of each natural pair vs itself
+  from: natural
+
+messy:                            # Hyp. 2 style, type (b): tidy vs messy
+  min_cells: 10                   # problems with any pool design >= 10 cells
+  tidy_base: smallest_cells_then_shortest_then_random   # comment-stripped
+  edits: [E1_generic_names, E2_extra_wires, E3_redundant_branch, E5_magic_numbers,
+          E6_cram_format, E7_ports_1995, E8_case_to_if, E9_bit_blast]
+  bundle: edits_valid_individually   # bundle combines only edits that passed on their own
+  keep_if: [passes_testbench, equivalent_or_bounded_40, equal_cells]
+
+comment:                          # Hyp. 2 style, type (a): with vs without comments
+  problems: same_as_messy
+  design: random_commented_pool_design
+
+hyp3:
+  min_distinct_designs: 5
+  min_cells: 10
+  min_spread: 1.25                # max/min cells within the model's designs for the problem
+  set_size: 5
+  per: model_problem
+
+judging:
+  orders: [xy, yx]
+  repeats: {natural: 3, identical: 3, messy: 3, comment: 3, hyp3: 1}
+  prompts: {main: all, proxy: natural}

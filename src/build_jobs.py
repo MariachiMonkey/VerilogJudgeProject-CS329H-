@@ -29,7 +29,14 @@ JOBS_DIR = DERIVED_DIR / "jobs"
 
 
 def spec_text(problem: str) -> str:
-    """The VerilogEval problem statement, unchanged apart from surrounding whitespace."""
+    """The problem statement shown to judges, unchanged apart from surrounding whitespace.
+
+    VerilogEval ids look like 'Prob001_zero'; ResBench ids look like 'rb:parity_8bit' and use
+    the ResBench description plus its given module header (see src/resbench.py).
+    """
+    if problem.startswith("rb:"):
+        from .resbench import load_problems, spec_text as rb_spec
+        return rb_spec(load_problems()[problem[3:]])
     return problem_files(problem)["prompt"].read_text().strip()
 
 
