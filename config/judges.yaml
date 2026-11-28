@@ -1,0 +1,47 @@
+# Judge models. Every judge gets the identical prompt; vendor-specific settings are chosen to
+# be as close as the APIs allow: reasoning ON at medium effort, enough output budget that the
+# reasoning never truncates the answer, no temperature (reasoning models reject it), no
+# system prompt, no automatic fallback to another model on refusal (a refusal is logged).
+#
+# `concurrency` = parallel requests for that judge in run_judges.py.
+# Keys are read from ~/.config/<vendor>-key.txt (never stored in the repo).
+
+judges:
+  haiku-5.5:
+    vendor: anthropic
+    model: claude-haiku-5-5
+    effort: medium
+    max_tokens: 16000
+    concurrency: 8
+  opus-5.5:
+    vendor: anthropic
+    model: claude-opus-5-5
+    effort: medium
+    max_tokens: 16000
+    concurrency: 8
+  gpt-6.2-astra:
+    vendor: openai
+    model: gpt-6.2-astra
+    effort: medium
+    max_tokens: 16000
+    concurrency: 8
+  gpt-6.2-sol:
+    vendor: openai
+    model: gpt-6.2-sol
+    effort: medium
+    max_tokens: 16000
+    concurrency: 8
+  # Gemini: effort maps to thinking_level. gemini-4-argon was skipped because it reported
+  # no thinking tokens at thinking_level=medium on a probe (11 output tokens).
+  gemini-4-neon:
+    vendor: gemini
+    model: gemini-4-neon
+    effort: medium
+    max_tokens: 16000
+    concurrency: 8
+  gemini-3.8-flash:
+    vendor: gemini
+    model: gemini-3.8-flash
+    effort: medium
+    max_tokens: 16000
+    concurrency: 8

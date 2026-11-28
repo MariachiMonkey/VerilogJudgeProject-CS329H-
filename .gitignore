@@ -1,0 +1,12 @@
+# External downloads (fetched by scripts/setup_tools.sh; EAHC has no license, never commit)
+data/external/
+# Large intermediate outputs are regenerated; small result tables are committed explicitly
+results/work/
+results/**/*.vcd
+__pycache__/
+*.pyc
+.DS_Store
+# Secrets live in ~/.config, never in the repo
+*.key
+.env
+data/derived/
