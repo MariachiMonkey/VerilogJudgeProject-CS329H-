@@ -29,7 +29,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from .common import WORK_DIR, tool
+from .common import WORK_DIR, run_tool, tool
 
 TIMEOUT_S = 900  # popcount255 needs ~150 s alone; 900 s keeps results independent of machine load
 _MODULE_RE = re.compile(r"\bmodule\s+(\w+)")
@@ -57,8 +57,7 @@ def check_equivalence(code_a: str, code_b: str, timeout_s: int = TIMEOUT_S) -> s
             "sat -verify -prove-asserts -set-init-zero -seq 1 -tempinduct -maxsteps 40 miter"
         )
         try:
-            r = subprocess.run([tool("yosys"), "-p", script], cwd=tmp, capture_output=True,
-                               text=True, timeout=timeout_s)
+            r = run_tool([tool("yosys"), "-p", script], cwd=tmp, timeout_s=timeout_s)
         except subprocess.TimeoutExpired:
             return "timeout"
         out = r.stdout + r.stderr

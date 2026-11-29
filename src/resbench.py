@@ -33,7 +33,7 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-from .common import DERIVED_DIR, EXTERNAL_DIR, RESULTS_DIR, WORK_DIR, default_workers, read_jsonl, tool, write_jsonl
+from .common import DERIVED_DIR, EXTERNAL_DIR, RESULTS_DIR, WORK_DIR, default_workers, read_jsonl, run_tool, tool, write_jsonl
 from .normalize import code_length, dedupe_key, has_comments
 from .synth import measure
 
@@ -81,11 +81,11 @@ def run_testbench(code: str, testbench: str) -> str:
         (tmp / "gen.v").write_text(code)
         (tmp / "tb.v").write_text(testbench)
         try:
-            c = subprocess.run([tool("iverilog"), "-gno-strict-declaration", "-g2012", "-o", "sim.vvp",
-                                "gen.v", "tb.v"], cwd=tmp, capture_output=True, text=True, timeout=TIMEOUT_S)
+            c = run_tool([tool("iverilog"), "-gno-strict-declaration", "-g2012", "-o", "sim.vvp",
+                          "gen.v", "tb.v"], cwd=tmp, timeout_s=TIMEOUT_S)
             if c.returncode != 0:
                 return "compile_error"
-            r = subprocess.run([tool("vvp"), "sim.vvp"], cwd=tmp, capture_output=True, text=True, timeout=TIMEOUT_S)
+            r = run_tool([tool("vvp"), "sim.vvp"], cwd=tmp, timeout_s=TIMEOUT_S)
         except subprocess.TimeoutExpired:
             return "timeout"
         if "Some tests failed" in r.stdout:

@@ -32,7 +32,7 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-from .common import DERIVED_DIR, RESULTS_DIR, WORK_DIR, default_workers, read_jsonl, tool
+from .common import DERIVED_DIR, RESULTS_DIR, WORK_DIR, default_workers, read_jsonl, run_tool, tool
 from .normalize import code_length, dedupe_key, has_comments
 
 SIM_CSV = RESULTS_DIR / "sim_results.csv"
@@ -67,8 +67,7 @@ def measure(code: str, timeout_s: int = TIMEOUT_S, nofsm: bool = False) -> dict:
         tmp = Path(tmp)
         (tmp / "gen.sv").write_text(code)
         try:
-            r = subprocess.run([tool("yosys"), "-q", "-p", yosys_script(nofsm)], cwd=tmp,
-                               capture_output=True, text=True, timeout=timeout_s)
+            r = run_tool([tool("yosys"), "-q", "-p", yosys_script(nofsm)], cwd=tmp, timeout_s=timeout_s)
         except subprocess.TimeoutExpired:
             return {"synth_status": "timeout"}
         stat_path, latch_path = tmp / "stat.txt", tmp / "latches.txt"

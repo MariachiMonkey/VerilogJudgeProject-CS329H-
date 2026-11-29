@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import signal
+import subprocess
 from pathlib import Path
 from typing import Iterable, Iterator
 
@@ -75,3 +77,26 @@ def write_jsonl(path: Path, rows: Iterable[dict]) -> int:
 def default_workers() -> int:
     """Worker count for parallel tool runs: all cores but one."""
     return max(1, (os.cpu_count() or 2) - 1)
+
+
+def run_tool(cmd: list[str], *, cwd, timeout_s: float) -> subprocess.CompletedProcess:
+    """Run an EDA tool with captured text output, killing its WHOLE process tree on timeout.
+
+    subprocess.run(timeout=...) only kills the direct child. Yosys starts ABC as a
+    grandchild (through `sh -c`), so on a timeout ABC kept running as an orphan and
+    piled up (found 11/28: 21 orphaned yosys-abc processes, ~890% CPU). Here the tool
+    gets its own process group and the whole group is killed. Raises
+    subprocess.TimeoutExpired like subprocess.run, so callers handle it the same way.
+    """
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, start_new_session=True)
+    try:
+        out, err = p.communicate(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        p.communicate()
+        raise
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)

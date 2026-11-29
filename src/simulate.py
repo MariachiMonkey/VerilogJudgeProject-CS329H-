@@ -28,7 +28,7 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-from .common import DERIVED_DIR, RESULTS_DIR, WORK_DIR, default_workers, problem_files, read_jsonl, tool
+from .common import DERIVED_DIR, RESULTS_DIR, WORK_DIR, default_workers, problem_files, read_jsonl, run_tool, tool
 
 OUT_CSV = RESULTS_DIR / "sim_results.csv"
 FIELDS = ["sample_id", "status", "mismatches", "total", "eahc_pass"]
@@ -53,14 +53,13 @@ def run_testbench(code: str, problem: str, timeout_s: int = TIMEOUT_S) -> dict:
             "-s", "tb", "-o", "sim.vvp", "gen.sv", str(files["test"]), str(files["ref"]),
         ]
         try:
-            c = subprocess.run(compile_cmd, cwd=tmp, capture_output=True, text=True, timeout=timeout_s)
+            c = run_tool(compile_cmd, cwd=tmp, timeout_s=timeout_s)
         except subprocess.TimeoutExpired:
             return {"status": "timeout", "mismatches": None, "total": None}
         if c.returncode != 0:
             return {"status": "compile_error", "mismatches": None, "total": None}
         try:
-            r = subprocess.run([tool("vvp"), "sim.vvp"], cwd=tmp, capture_output=True,
-                               text=True, timeout=timeout_s)
+            r = run_tool([tool("vvp"), "sim.vvp"], cwd=tmp, timeout_s=timeout_s)
         except subprocess.TimeoutExpired:
             return {"status": "timeout", "mismatches": None, "total": None}
         m = _RESULT_RE.search(r.stdout)
