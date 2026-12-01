@@ -1,6 +1,6 @@
 judge,n_calls,n_pairs,n_problems,rate,rate_lo,rate_hi
 gemini-3.8-flash,420,70,31,1.0,1.0,1.0
-gemini-4-neon,411,70,31,1.0,1.0,1.0
+gemini-4-neon,420,70,31,1.0,1.0,1.0
 gpt-6.2-astra,420,70,31,1.0,1.0,1.0
 gpt-6.2-sol,420,70,31,1.0,1.0,1.0
 haiku-5.5,420,70,31,1.0,1.0,1.0
