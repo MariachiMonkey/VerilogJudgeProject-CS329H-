@@ -39,13 +39,13 @@ judges:
     effort: medium
     max_tokens: 64000
     # raised from 16000 on 11/28: 19 Neon proxy calls hit the cap mid-thought; truncated calls re-run
-    concurrency: 4   # lowered: Google spend-based rate limit (429) on new prepaid accounts
+    concurrency: 6   # 8 -> 4 on 11/28 (Google spend-based 429s), 4 -> 6 on 12/1 for ResBench throughput
   gemini-3.8-flash:
     vendor: gemini
     model: gemini-3.8-flash
     effort: medium
     max_tokens: 64000
-    concurrency: 4   # lowered: Google spend-based rate limit (429) on new prepaid accounts
+    concurrency: 8   # 4 on 11/28 (spend-based 429s), back to 8 on 12/1 (Flash is cheap)
 
   # ---- Exploratory effort test (11/28): same models and prompt, effort high, natural +
   # proxy pairs only. Not part of the main analysis; tests whether more reasoning changes
