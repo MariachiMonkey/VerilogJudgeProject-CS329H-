@@ -6,7 +6,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 PY=../environments/venv/bin/python
 LOGDIR=results/run_logs; mkdir -p "$LOGDIR"
-JOBS="main__natural proxy__natural main__identical main__messy main__comment main__hyp3"
+JOBS="${JOBS:-main__natural proxy__natural main__identical main__messy main__comment main__hyp3}"   # override: JOBS="..." bash scripts/run_all_judges.sh
 JUDGES="${*:-$($PY -c 'from src.judges import load_judges; print(" ".join(load_judges()))')}"
 for j in $JUDGES; do
   (
