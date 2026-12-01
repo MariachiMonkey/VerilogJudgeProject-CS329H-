@@ -1,11 +1,15 @@
 """Stage 6a: turn raw judge records into one clean table (no statistics here).
 
 For every (judge, job) in the jobs files, keep exactly one outcome:
-  * the LATEST record with a parsed answer          -> status "valid"
+  * the FIRST record with a parsed answer           -> status "valid"
   * else the latest record without an API error      -> status "invalid" (no <answer> tag,
                                                         e.g. truncated at the token ceiling)
   * else                                             -> status "missing" (never succeeded)
-Retries are appended to the raw files, which is why a job can have several records.
+Retries are appended to the raw files, which is why a job can have several records. The
+FIRST valid answer is kept: a truncated reply is never valid, so its retry is kept; and if a
+job was accidentally answered twice (337 Gemini 4 Neon ResBench/messy jobs, when two runner
+processes overlapped after a restart on 12/1), the original answer is kept, as if the
+duplicate never happened.
 
 Each row also gets the pair's features (cells, comment-free lengths, edit, proof status)
 from results/pairs/*.csv, and `picked`: which design the judge chose, "x" or "y".
@@ -50,7 +54,7 @@ def pick_outcome(records: list[dict]) -> tuple[str, dict | None]:
     """Apply the keep-one rule above to all records of one job (in file order)."""
     valid = [r for r in records if not r.get("error") and r.get("answer") in ("A", "B")]
     if valid:
-        return "valid", valid[-1]
+        return "valid", valid[0]
     answered = [r for r in records if not r.get("error")]
     if answered:
         return "invalid", answered[-1]

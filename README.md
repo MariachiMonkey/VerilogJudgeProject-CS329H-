@@ -2,88 +2,130 @@
 
 This is the repo for the project architecture and code-base for the VerilogJudgeProject for Stanford CS329H.
 
-CS329H final project. Among Verilog designs that all pass their testbench, how much of an
-LLM judge's preference comes from hardware cost (Yosys cell count), and how much from how
-the code reads or where it is shown?
+CS329H final project (Fall 2026). Among Verilog designs that all pass their testbench, how much
+of an LLM judge's preference comes from hardware cost (Yosys cell count), and how much from how
+the code reads or where it is shown? Six judges (Claude Haiku 5.5 and Opus 5.5, GPT-6.2 Astra and
+Sol, Gemini 4 Neon and 3.8 Flash) compared pairs of passing designs from VerilogEval v2 and
+ResBench in both display orders. A Bradley–Terry-style logistic model (Eq. 1) separates area,
+code length and position.
 
-> Status: work in progress. Stages 1–3 and the judge tooling are done; pair construction,
-> judge runs and analysis are still being written. A one-command reproduce script and a
-> quickstart will be added before submission.
+## Quickstart (seconds, no tools, data or API keys)
 
-## Setup
+All judge replies are committed, so every table and figure in the report regenerates from
+`results/judgments.csv`:
+
+```bash
+python3 -m venv ../environments/venv && ../environments/venv/bin/pip install -r requirements.txt
+../environments/venv/bin/python -m src.analysis --boot 200   # fast check (report uses --boot 2000, ~10 min)
+../environments/venv/bin/python -m src.figures
+```
+
+## Full reproduction
 
 Tested on macOS 27 (Apple M1 Pro, 10 cores, 32 GB). Linux x64 should work with
 `OSS_CAD_PLATFORM=linux-x64`.
 
 ```bash
-# 1. EDA tools + datasets (OSS CAD Suite 2026-11-12: Yosys 0.70, Icarus Verilog 14 devel;
-#    VerilogEval v2 and EAHC generated samples). ~2 GB download, ~2 min.
-bash scripts/setup_tools.sh
-
-# 2. Python 3.12 environment with pinned packages
 python3 -m venv ../environments/venv
-../environments/venv/bin/pip install -r requirements.txt
-
-# 3. API keys (only needed for the judge stage), one per file, never committed:
-#    ~/.config/anthropic-key.txt  ~/.config/openai-key-cs329h.txt  ~/.config/gemini-key.txt
+../environments/venv/bin/pip install -r requirements.txt   # exact pinned versions, Python 3.12
+bash scripts/reproduce.sh            # stages 0-8 using the committed judge replies (~2 h, no API keys)
+bash scripts/reproduce.sh --fresh    # same, but re-measure everything instead of reusing committed CSVs
+bash scripts/reproduce.sh --quick    # smoke test: 200 samples through stages 1-3 (~3 min)
+bash scripts/reproduce.sh --call-judges   # also call judges for any missing replies (needs keys)
 ```
 
-## Pipeline
+API keys, only for `--call-judges`, one per file and never committed:
+`~/.config/anthropic-key.txt`, `~/.config/openai-key-cs329h.txt`, `~/.config/gemini-key.txt`.
+Calling all judges from zero cost about $345 at November 2026 list prices.
 
-Run from `Code/` with the venv's Python (`PY=../environments/venv/bin/python`).
+## Pipeline: which script produces what
 
-| Stage | Command | Output | Time (10 cores) |
+| Stage | Command (from `Code/`) | Output | Time |
 |---|---|---|---|
-| 1. Load samples | `$PY -m src.load_samples` | `data/derived/samples.jsonl` (17,160 samples, 11 models) | seconds |
-| 2. Testbench check | `$PY -m src.simulate` | `results/sim_results.csv` | ~10 min |
-| 3. Cells, latches, text features | `$PY -m src.synth` | `results/hw_results.csv` | ~10 min |
-| 4. Pair construction | *in progress* | | |
-| 5. Judge runs | `$PY -m src.run_judges --jobs <jobs.jsonl> --judges <names>` | `results/judge_raw/<judge>/` | depends on API |
-| 6. Analysis / figures | *in progress* | | |
+| 0. Tools + data | `bash scripts/setup_tools.sh` | `../environments/oss-cad-suite/`, `data/external/` | ~2 min (2 GB) |
+| 1. Load samples | `python -m src.load_samples` | `data/derived/samples.jsonl` (17,160 samples, 11 models) | seconds |
+| 2. Testbench check | `python -m src.simulate` | `results/sim_results.csv` | ~10 min |
+| 3. Area, latches, length | `python -m src.synth --nofsm` | `results/hw_results_nofsm.csv` | ~10 min |
+| 3b. ResBench (stages 1-3) | `python -m src.resbench` | `results/resbench/` | ~60 min |
+| 4. Pairs | `python -m src.build_pairs [--source resbench]` | `results/pairs/*.csv`, `pairs_preview/*.md` | ~15 min |
+| 5. Judge jobs / calls | `python -m src.build_jobs`, `scripts/run_all_judges.sh` | `results/judge_raw/<judge>/` | API-bound |
+| 6. Judgments table | `python -m src.load_judgments` | `results/judgments.csv` | seconds |
+| 7. Analysis | `python -m src.analysis` | `results/analysis/*.csv` | ~10 min |
+| 8. Figures | `python -m src.figures` | `results/figures/` | seconds |
 
-Stages 2, 3 and 5 are resumable: re-running skips finished work and retries failures.
+Report figures and tables:
+
+| In the report | File | Made by |
+|---|---|---|
+| Fig. 1 (area coefficient per judge, main vs proxy prompt) | `results/figures/fig1_area_coefficients.pdf` | `src/figures.py: fig1_area` |
+| Fig. 2 (style: % tidy chosen per edit) | `results/figures/fig2_style_heatmap.pdf` | `src/figures.py: fig2_style` |
+| Fig. 3 (best-of-5 selection score) | `results/figures/fig3_hyp3_scores.pdf` | `src/figures.py: fig3_hyp3` |
+| Eq. 1 coefficients, intervals, prior sensitivity, proven-equal subset | `results/analysis/hyp1_eq1.csv` | `src/analysis.py: eq1_table` |
+| % choosing the smaller design (incl. smaller-is-longer) | `results/analysis/hyp1_smaller_rates.csv` | `smaller_rates` |
+| Position bias on identical code | `results/analysis/hyp2_identical_first_slot.csv` | `hyp2_tables` |
+| Style and comment rates | `results/analysis/hyp2_messy_tidy_rate*.csv`, `hyp2_comment_rate.csv` | `hyp2_tables` |
+| Best-of-5 selection | `results/analysis/hyp3_summary.csv`, `hyp3_selection.csv` | `hyp3_selection`, `hyp3_summary` |
+| Effort test (appendix, exploratory) | `results/analysis/appendix_effort_eq1.csv` | `eq1_table` |
+| Valid / invalid / missing answers per judge | `results/analysis/validity.csv` | `validity_table` |
 
 ## Repository layout
 
 ```
 Code/
-  scripts/setup_tools.sh   download pinned tools + datasets
-  config/judges.yaml       judge models and API settings (all: reasoning on, medium effort)
-  src/common.py            paths, tool lookup, JSONL helpers
-  src/load_samples.py      stage 1: EAHC samples -> one table
-  src/simulate.py          stage 2: Icarus testbench pass/fail
-  src/normalize.py         comment stripping, comment-free length, duplicate key
-  src/synth.py             stage 3: Yosys latch check + generic cell count
-  src/equiv.py             Yosys SAT-miter equivalence check
-  src/judges.py            one ask(judge, prompt) for Anthropic / OpenAI / Gemini
-  src/run_judges.py        parallel, resumable judge runner
-  data/external/           downloaded inputs (not committed)
-  data/derived/            tables that contain sample code (not committed)
-  results/                 tables without code (committed)
+  config/frozen.yaml        pair-selection rules, fixed before any judge call (seed 329)
+  config/judges.yaml        judge models and API settings (reasoning on, medium effort)
+  config/prompts.yaml       the two judge prompts (main = "better", proxy = "less hardware")
+  scripts/                  setup_tools.sh, reproduce.sh, run_all_judges.sh, cost_report.py
+  src/common.py             paths, tool lookup, run_tool (kills a tool's whole process tree on timeout)
+  src/load_samples.py       EAHC samples -> one table
+  src/simulate.py           Icarus testbench pass/fail
+  src/normalize.py          comment stripping, comment-free length, duplicate key
+  src/synth.py              Yosys latch check + generic cell count (default and -nofsm)
+  src/equiv.py              Yosys SAT-miter equivalence (equal / bounded / differ)
+  src/style_edits.py        behavior-preserving "messy" rewrites E1-E3, E5-E9 + validity check
+  src/resbench.py           ResBench through the same pipeline
+  src/build_pairs.py        natural, identical, messy, comment and best-of-5 pairs
+  src/build_jobs.py         prompts for every pair, both display orders x repeats
+  src/judges.py             ask(judge, prompt) for Anthropic / OpenAI / Gemini
+  src/run_judges.py         parallel, resumable judge runner
+  src/load_judgments.py     raw replies -> one clean row per (judge, call)
+  src/analysis.py           Eq. 1 MAP fit, bootstrap over problems, Hyp. 1-3
+  src/figures.py            report figures
+  data/external/            downloaded inputs (not committed)
+  data/derived/             tables containing sample code (not committed)
+  results/                  measurements, pairs (no code), judge replies, analysis, figures
+  pairs_preview/            every pair as judges saw it (contains sample code; see below)
 ```
+
+## Method in brief
+
+- Designs: 11 code models' samples from the EAHC repository (VerilogEval v2) and ResBench.
+  We re-run every testbench ourselves (99.5% / 99.4% agreement with EAHC's labels).
+- Area: Yosys generic cell count with `synth -nofsm` (the FSM encoding as written; default
+  synthesis re-encodes FSMs, which changes 5% of designs), every cell counted as 1. A
+  technology-independent proxy, not standard-cell area or FPGA LUTs.
+- Pairs: rules in `config/frozen.yaml`, fixed from cell counts before any judge call. Same-behavior
+  pairs are kept only if they pass the testbench, are proven equivalent by a Yosys SAT miter (or
+  show no difference within 40 cycles) and have equal cell counts.
+- Eq. 1: `P(A chosen) = sigmoid(gamma + beta_area*(log2 cells_A - log2 cells_B) + beta_len*(log2 len_A - log2 len_B))`,
+  MAP with an N(0, 2.5^2) prior; 95% intervals from 2,000 bootstrap resamples of problems (seed 329).
+- Each judge call has one outcome: the first valid answer (truncated replies were re-run; 337
+  Gemini 4 Neon jobs accidentally answered twice keep their original answer).
 
 ## Data and licenses
 
-- **VerilogEval v2** (NVlabs/verilog-eval, commit c498220): problems, reference designs and
-  testbenches. See its LICENSE.
-- **EAHC generated samples** (NTDXYG/EAHC_CODE, commit 5b5e9ac): 10 samples x 156 problems
-  for 12 models. The repository has no LICENSE file, so the samples are downloaded by
-  `setup_tools.sh` and are **not** redistributed here; committed tables contain sample ids
-  and measurements only, not code. RTLCoder is excluded (0/1560 passing).
+- **VerilogEval v2** (NVlabs/verilog-eval, commit c498220): problems, reference designs, testbenches. See its LICENSE.
+- **EAHC generated samples** (NTDXYG/EAHC_CODE, commit 5b5e9ac) and **ResBench** problems (via EAHC;
+  jultrishyyy/ResBench): neither repository has a LICENSE file. `setup_tools.sh` downloads them, and
+  `data/` is never committed.
+- `pairs_preview/` contains EAHC-generated code. It is included only because this repository is
+  private and shared for grading. Do not redistribute it.
+- OSS CAD Suite (Yosys, Icarus Verilog): pinned nightly 2026-11-12.
 
-## Notes on tools
+## Notes
 
-- Icarus 14 devel needs `-gno-strict-declaration` to compile the VerilogEval testbenches
-  unchanged. Our pass labels agree with EAHC's on 99.5% of samples; most disagreements are
-  designs Icarus 14 rejects at compile time.
-- Area is the Yosys generic cell count after `synth -flatten; abc -g AND,OR,XOR,MUX`, with
-  every cell (gate, mux, flip-flop) counted as 1. It is a technology-independent proxy,
-  not a standard-cell area. Pure-wiring designs have 0 cells.
-- Equivalence checks start from an all-zero register state (known limitation).
-
-## Pair previews
-
-`pairs_preview/*.md` shows every pair a judge sees (both designs, cells, lengths, edit and
-proof status). These files contain EAHC-generated sample code, which has no license; they
-are included only because this repository is private and shared for grading. Do not
-redistribute them.
+- Icarus 14 devel needs `-gno-strict-declaration` to compile the VerilogEval testbenches unchanged.
+- Equivalence checks start from an all-zero register state (known limitation); `bounded` means no
+  difference within 40 cycles but the induction proof did not close.
+- Every random choice uses seed 329. Stages 2-5 are resumable: re-running skips finished work.
+- No third-party code is copied; the Yosys and Icarus command lines follow the tools' documentation.

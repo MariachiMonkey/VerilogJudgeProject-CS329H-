@@ -5,8 +5,13 @@
 #                                           # pairs and tables, and uses the saved judge replies
 #                                           # in results/judge_raw/ (no API keys needed)
 #   bash scripts/reproduce.sh --call-judges # also (re)run judges for any missing replies
-#                                           # (needs API keys; ~$225 for a full run from zero)
+#                                           # (needs API keys; ~$345 at Nov-2026 list prices from zero)
 #   bash scripts/reproduce.sh --quick       # smoke test: 200 samples through stages 1-3 only
+#   bash scripts/reproduce.sh --fresh       # delete committed measurement CSVs first, so stages
+#                                           # 2-3 re-measure everything instead of reusing them
+#
+# Fastest check (seconds, no tools or data): python -m src.analysis && python -m src.figures
+# regenerates every table and figure from the committed results/judgments.csv.
 #
 # Stages and outputs:
 #   0  setup_tools.sh          OSS CAD Suite + VerilogEval + EAHC samples        (~2 min)
@@ -15,24 +20,30 @@
 #   3  src.synth [--nofsm]     results/hw_results.csv, hw_results_nofsm.csv     (~20 min)
 #   3b src.resbench            results/resbench/ (optional second source)       (~60 min)
 #   4  src.build_pairs         data/derived/pairs/, results/pairs/, pairs_preview/ (~15 min)
-#   5  src.build_jobs + src.run_judges   (only with --call-judges)
+#   5  src.build_jobs (always) + src.run_judges (only with --call-judges)
 #   6  src.load_judgments      results/judgments.csv                            (seconds)
-#   7  analysis                (added once the analysis code is written)
+#   7  src.analysis            results/analysis/*.csv                           (~10 min)
+#   8  src.figures             results/figures/fig1-3 (.pdf, .png)              (seconds)
 # Times measured on a 10-core Apple M1 Pro.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PY:-../environments/venv/bin/python}"
-CALL_JUDGES=0; QUICK=0
+CALL_JUDGES=0; QUICK=0; FRESH=0
 for a in "$@"; do
   case "$a" in
     --call-judges) CALL_JUDGES=1 ;;
     --quick) QUICK=1 ;;
+    --fresh) FRESH=1 ;;
     *) echo "unknown option $a"; exit 2 ;;
   esac
 done
 
 step () { echo; echo "=== $* ==="; }
 
+if [ "$FRESH" = 1 ]; then
+  rm -f results/sim_results.csv results/hw_results.csv results/hw_results_nofsm.csv
+  rm -rf results/resbench
+fi
 step "0. tools and data";        bash scripts/setup_tools.sh
 step "1. load samples";          $PY -m src.load_samples
 if [ "$QUICK" = 1 ]; then
@@ -44,12 +55,17 @@ step "2. testbench check";       $PY -m src.simulate
 step "3. Yosys measurements";    $PY -m src.synth && $PY -m src.synth --nofsm
 step "3b. ResBench";             $PY -m src.resbench
 step "4. pairs";                 $PY -m src.build_pairs && $PY -m src.build_pairs --source resbench
+step "5. judge jobs (prompts; no API calls)"
+for spec in "natural main 3" "natural proxy 3" "identical main 3" "messy main 3" "comment main 3" "hyp3 main 1" \
+            "resbench_natural main 3" "resbench_natural proxy 3" "resbench_hyp3 main 1"; do
+  set -- $spec; $PY -m src.build_jobs --pairs "data/derived/pairs/$1.jsonl" --task "$2" --repeats "$3"
+done
 if [ "$CALL_JUDGES" = 1 ]; then
-  step "5. judge jobs + calls"
-  for spec in "natural main 3" "natural proxy 3" "identical main 3" "messy main 3" "comment main 3" "hyp3 main 1"; do
-    set -- $spec; $PY -m src.build_jobs --pairs "data/derived/pairs/$1.jsonl" --task "$2" --repeats "$3"
-  done
-  bash scripts/run_all_judges.sh
+  step "5b. judge calls (fills only missing replies)"
+  JOBS="main__natural proxy__natural main__identical main__messy main__comment main__hyp3 main__resbench_natural proxy__resbench_natural main__resbench_hyp3" \
+    bash scripts/run_all_judges.sh
 fi
 step "6. judgments table";       $PY -m src.load_judgments
+step "7. analysis";              $PY -m src.analysis
+step "8. figures";               $PY -m src.figures
 echo; echo "done"
