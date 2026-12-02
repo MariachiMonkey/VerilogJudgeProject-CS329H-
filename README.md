@@ -18,6 +18,7 @@ All judge replies are committed, so every table and figure in the report regener
 python3 -m venv ../environments/venv && ../environments/venv/bin/pip install -r requirements.txt
 ../environments/venv/bin/python -m src.analysis --boot 200   # fast check (report uses --boot 2000, ~10 min)
 ../environments/venv/bin/python -m src.figures
+../environments/venv/bin/python -m src.tables    # LaTeX tables in results/tables/
 ```
 
 ## Full reproduction
@@ -51,7 +52,7 @@ Calling all judges from zero cost about $345 at November 2026 list prices.
 | 5. Judge jobs / calls | `python -m src.build_jobs`, `scripts/run_all_judges.sh` | `results/judge_raw/<judge>/` | API-bound |
 | 6. Judgments table | `python -m src.load_judgments` | `results/judgments.csv` | seconds |
 | 7. Analysis | `python -m src.analysis` | `results/analysis/*.csv` | ~10 min |
-| 8. Figures | `python -m src.figures` | `results/figures/` | seconds |
+| 8. Figures + tables | `python -m src.figures`, `python -m src.tables` | `results/figures/`, `results/tables/*.tex` | seconds |
 
 Report figures and tables:
 
@@ -66,6 +67,7 @@ Report figures and tables:
 | Style and comment rates | `results/analysis/hyp2_messy_tidy_rate*.csv`, `hyp2_comment_rate.csv` | `hyp2_tables` |
 | Best-of-5 selection | `results/analysis/hyp3_summary.csv`, `hyp3_selection.csv` | `hyp3_selection`, `hyp3_summary` |
 | Effort test (appendix, exploratory) | `results/analysis/appendix_effort_eq1.csv` | `eq1_table` |
+| LaTeX tables (pairs, Eq. 1, position, robustness, effort) | `results/tables/*.tex` | `src/tables.py` |
 | Valid / invalid / missing answers per judge | `results/analysis/validity.csv` | `validity_table` |
 
 ## Repository layout
@@ -91,6 +93,7 @@ Code/
   src/load_judgments.py     raw replies -> one clean row per (judge, call)
   src/analysis.py           Eq. 1 MAP fit, bootstrap over problems, Hyp. 1-3
   src/figures.py            report figures
+  src/tables.py             report tables (LaTeX)
   data/external/            downloaded inputs (not committed)
   data/derived/             tables containing sample code (not committed)
   results/                  measurements, pairs (no code), judge replies, analysis, figures

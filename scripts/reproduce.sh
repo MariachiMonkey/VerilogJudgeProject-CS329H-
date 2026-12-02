@@ -23,7 +23,7 @@
 #   5  src.build_jobs (always) + src.run_judges (only with --call-judges)
 #   6  src.load_judgments      results/judgments.csv                            (seconds)
 #   7  src.analysis            results/analysis/*.csv                           (~10 min)
-#   8  src.figures             results/figures/fig1-3 (.pdf, .png)              (seconds)
+#   8  src.figures, src.tables results/figures/fig1-3, results/tables/*.tex     (seconds)
 # Times measured on a 10-core Apple M1 Pro.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -67,5 +67,5 @@ if [ "$CALL_JUDGES" = 1 ]; then
 fi
 step "6. judgments table";       $PY -m src.load_judgments
 step "7. analysis";              $PY -m src.analysis
-step "8. figures";               $PY -m src.figures
+step "8. figures + tables";      $PY -m src.figures && $PY -m src.tables
 echo; echo "done"

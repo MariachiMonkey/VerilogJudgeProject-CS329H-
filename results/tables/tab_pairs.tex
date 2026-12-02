@@ -1,0 +1,14 @@
+\begin{tabular}{lrr}
+\toprule
+Pair type & VerilogEval & ResBench \\
+\midrule
+Natural (area differs) & 70 / 31 & 62 / 21 \\
+\quad smaller design is longer & 29 & 36 \\
+\quad Yosys-proven equal & 41 & 30 \\
+Identical (same code twice) & 70 & -- \\
+Messy (style edits, equal cells) & 338 / 69 & -- \\
+Comment (with vs.\ without) & 68 & -- \\
+Best-of-5 sets (Hyp.~3) & 43 & 37 \\
+\bottomrule
+\end{tabular}
+% Natural/messy cells: pairs / problems.
