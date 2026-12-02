@@ -66,6 +66,7 @@ Report figures and tables:
 | Position bias on identical code | `results/analysis/hyp2_identical_first_slot.csv` | `hyp2_tables` |
 | Style and comment rates | `results/analysis/hyp2_messy_tidy_rate*.csv`, `hyp2_comment_rate.csv` | `hyp2_tables` |
 | Best-of-5 selection | `results/analysis/hyp3_summary.csv`, `hyp3_selection.csv` | `hyp3_selection`, `hyp3_summary` |
+| Power simulation (detectable effect size, false-alarm rate) | `results/analysis/power.csv` | `src/power.py` |
 | Effort test (appendix, exploratory) | `results/analysis/appendix_effort_eq1.csv` | `eq1_table` |
 | LaTeX tables (pairs, Eq. 1, position, robustness, effort) | `results/tables/*.tex` | `src/tables.py` |
 | Valid / invalid / missing answers per judge | `results/analysis/validity.csv` | `validity_table` |
@@ -92,6 +93,7 @@ Code/
   src/run_judges.py         parallel, resumable judge runner
   src/load_judgments.py     raw replies -> one clean row per (judge, call)
   src/analysis.py           Eq. 1 MAP fit, bootstrap over problems, Hyp. 1-3
+  src/power.py              power simulation on the real pair design (~17 min)
   src/figures.py            report figures
   src/tables.py             report tables (LaTeX)
   data/external/            downloaded inputs (not committed)
