@@ -10,3 +10,6 @@ __pycache__/
 *.key
 .env
 data/derived/
+# Judge-run console logs (large, not needed to reproduce)
+results/run_logs/
+results/run_logs_launcher*.txt

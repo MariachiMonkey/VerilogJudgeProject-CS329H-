@@ -9,6 +9,25 @@ Sol, Gemini 4 Neon and 3.8 Flash) compared pairs of passing designs from Verilog
 ResBench in both display orders. A Bradley–Terry-style logistic model (Eq. 1) separates area,
 code length and position.
 
+**For graders, start here:** run the Quickstart below (about a minute including the install). It
+regenerates every number, figure and table in the report from the committed judge replies. The
+Full reproduction re-runs the hardware measurements and pair building from the raw datasets.
+
+## Prerequisites
+
+- macOS on Apple Silicon (tested) or Linux x64, `bash`, `git`, `curl`
+- Python 3.12 (`python3 --version`)
+- About 2 GB of disk for the hardware tools, only for the Full reproduction
+
+What installs what:
+
+| Step | Installs | Where |
+|---|---|---|
+| `pip install -r requirements.txt` | Python packages only (numpy, pandas, scipy, matplotlib, the three vendor SDKs), exact versions | `../environments/venv/` |
+| `bash scripts/setup_tools.sh` (stage 0 of `reproduce.sh`, so it runs automatically) | **Yosys and Icarus Verilog** (OSS CAD Suite, pinned build 2026-11-12) and the **datasets** (VerilogEval v2 at commit c498220, EAHC samples at commit 5b5e9ac) | `../environments/oss-cad-suite/`, `data/external/` |
+
+Nothing is installed system-wide; deleting `../environments/` and `data/external/` removes it all.
+
 ## Quickstart (seconds, no tools, data or API keys)
 
 All judge replies are committed, so every table and figure in the report regenerates from
@@ -33,6 +52,7 @@ bash scripts/reproduce.sh            # stages 0-8 using the committed judge repl
 bash scripts/reproduce.sh --fresh    # same, but re-measure everything instead of reusing committed CSVs
 bash scripts/reproduce.sh --quick    # smoke test: 200 samples through stages 1-3 (~3 min)
 bash scripts/reproduce.sh --call-judges   # also call judges for any missing replies (needs keys)
+../environments/venv/bin/python -m src.power   # power simulation, run separately (~17 min)
 ```
 
 API keys, only for `--call-judges`, one per file and never committed:
@@ -52,6 +72,8 @@ Calling all judges from zero cost about $345 at November 2026 list prices.
 | 5. Judge jobs / calls | `python -m src.build_jobs`, `scripts/run_all_judges.sh` | `results/judge_raw/<judge>/` | API-bound |
 | 6. Judgments table | `python -m src.load_judgments` | `results/judgments.csv` | seconds |
 | 7. Analysis | `python -m src.analysis` | `results/analysis/*.csv` | ~10 min |
+| 7b. Human labels | `python -m src.human_labels`, `python -m src.human_analysis` | `data/derived/human_label_set.json`, `results/analysis/human_*.csv`, `results/tables/tab_human.tex` | seconds |
+| 7c. Power (separate) | `python -m src.power` | `results/analysis/power.csv` | ~17 min |
 | 8. Figures + tables | `python -m src.figures`, `python -m src.tables` | `results/figures/`, `results/tables/*.tex` | seconds |
 
 Report figures and tables:
@@ -70,6 +92,7 @@ Report figures and tables:
 | Effort test (appendix, exploratory) | `results/analysis/appendix_effort_eq1.csv` | `eq1_table` |
 | LaTeX tables (pairs, Eq. 1, position, robustness, effort) | `results/tables/*.tex` | `src/tables.py` |
 | Valid / invalid / missing answers per judge | `results/analysis/validity.csv` | `validity_table` |
+| Human labels (2 reviewers x 30 pairs) | `results/analysis/human_*.csv`, `results/tables/tab_human.tex` | `src/human_analysis.py` |
 
 ## Repository layout
 
@@ -94,6 +117,9 @@ Code/
   src/load_judgments.py     raw replies -> one clean row per (judge, call)
   src/analysis.py           Eq. 1 MAP fit, bootstrap over problems, Hyp. 1-3
   src/power.py              power simulation on the real pair design (~17 min)
+  src/human_labels.py       picks the 30 pairs shown to human reviewers (seed 329)
+  src/human_analysis.py     human labels vs judges (rates, agreement, reasons)
+  data/human_labels/        the two reviewers' anonymized answers (R1, R2), committed
   src/figures.py            report figures
   src/tables.py             report tables (LaTeX)
   data/external/            downloaded inputs (not committed)
@@ -116,6 +142,15 @@ Code/
   MAP with an N(0, 2.5^2) prior; 95% intervals from 2,000 bootstrap resamples of problems (seed 329).
 - Each judge call has one outcome: the first valid answer (truncated replies were re-run; 337
   Gemini 4 Neon jobs accidentally answered twice keep their original answer).
+
+## Human labels
+
+Two engineers (anonymous, R1 and R2) labeled 30 pairs on a private web page with the judges'
+question ("which implementation is better?"), order and A/B sides randomized per reviewer: 20
+natural pairs proven equivalent by Yosys and 10 same-behavior pairs (9 messy edits + 1 comment pair).
+Answers, with optional one-line reasons, are in `data/human_labels/labels.json`; `src/human_analysis.py`
+needs `data/derived/human_label_set.json` from `src/human_labels.py` (it contains sample code, so it
+is regenerated rather than committed). Participation was voluntary and no names are stored.
 
 ## Data and licenses
 

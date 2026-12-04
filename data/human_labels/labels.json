@@ -1,0 +1,438 @@
+[
+ {
+  "reviewer": "R1",
+  "experience_years": "1-2",
+  "order": [
+   "h11",
+   "h13",
+   "h01",
+   "h25",
+   "h04",
+   "h15",
+   "h19",
+   "h07",
+   "h16",
+   "h20",
+   "h08",
+   "h24",
+   "h22",
+   "h23",
+   "h12",
+   "h28",
+   "h09",
+   "h05",
+   "h17",
+   "h29",
+   "h06",
+   "h18",
+   "h27",
+   "h10",
+   "h03",
+   "h02",
+   "h21",
+   "h26",
+   "h14",
+   "h30"
+  ],
+  "answers": {
+   "h01": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T07:48:17.166Z"
+   },
+   "h02": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "",
+    "at": "2026-12-03T08:06:33.153Z"
+   },
+   "h03": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "",
+    "at": "2026-12-03T08:06:13.665Z"
+   },
+   "h04": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T07:50:45.590Z"
+   },
+   "h05": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "",
+    "at": "2026-12-03T08:01:57.604Z"
+   },
+   "h06": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T08:05:00.600Z"
+   },
+   "h07": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T07:52:59.173Z"
+   },
+   "h08": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T07:54:52.201Z"
+   },
+   "h09": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T08:01:50.537Z"
+   },
+   "h10": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T08:06:05.991Z"
+   },
+   "h11": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T07:47:27.134Z"
+   },
+   "h12": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "",
+    "at": "2026-12-03T08:01:24.504Z"
+   },
+   "h13": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "easier to read",
+    "at": "2026-12-03T07:47:49.106Z"
+   },
+   "h14": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "",
+    "at": "2026-12-03T08:06:46.138Z"
+   },
+   "h15": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T07:51:12.320Z"
+   },
+   "h16": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T07:53:12.265Z"
+   },
+   "h17": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T08:04:25.621Z"
+   },
+   "h18": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T08:05:57.554Z"
+   },
+   "h19": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T07:52:46.123Z"
+   },
+   "h20": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T07:54:12.790Z"
+   },
+   "h21": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "",
+    "at": "2026-12-03T08:06:39.141Z"
+   },
+   "h22": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "",
+    "at": "2026-12-03T08:01:14.172Z"
+   },
+   "h23": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "",
+    "at": "2026-12-03T08:01:19.966Z"
+   },
+   "h24": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "",
+    "at": "2026-12-03T08:00:52.850Z"
+   },
+   "h25": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "cleaner",
+    "at": "2026-12-03T07:48:26.355Z"
+   },
+   "h26": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T08:06:42.358Z"
+   },
+   "h27": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T08:06:00.032Z"
+   },
+   "h28": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "",
+    "at": "2026-12-03T08:01:30.918Z"
+   },
+   "h29": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "",
+    "at": "2026-12-03T08:04:57.510Z"
+   },
+   "h30": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "",
+    "at": "2026-12-03T08:06:56.397Z"
+   }
+  }
+ },
+ {
+  "reviewer": "R2",
+  "experience_years": "6-10",
+  "order": [
+   "h09",
+   "h23",
+   "h25",
+   "h03",
+   "h05",
+   "h02",
+   "h06",
+   "h19",
+   "h15",
+   "h29",
+   "h21",
+   "h22",
+   "h27",
+   "h26",
+   "h14",
+   "h13",
+   "h28",
+   "h10",
+   "h11",
+   "h04",
+   "h01",
+   "h08",
+   "h18",
+   "h20",
+   "h16",
+   "h07",
+   "h30",
+   "h17",
+   "h24",
+   "h12"
+  ],
+  "answers": {
+   "h01": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "A is much simpler",
+    "at": "2026-12-03T19:57:51.963Z"
+   },
+   "h02": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "Easier to read",
+    "at": "2026-12-03T19:40:41.884Z"
+   },
+   "h03": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "The logic is more obvious in A",
+    "at": "2026-12-03T19:33:38.242Z"
+   },
+   "h04": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "B is more straightforward",
+    "at": "2026-12-03T19:56:21.631Z"
+   },
+   "h05": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "A because the value of min just gets updated once.",
+    "at": "2026-12-03T19:35:33.706Z"
+   },
+   "h06": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "Easier to read, prefer ternary operator",
+    "at": "2026-12-03T19:41:08.183Z"
+   },
+   "h07": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "Prefer the reg to wire.",
+    "at": "2026-12-03T20:03:13.161Z"
+   },
+   "h08": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "A is easier to read",
+    "at": "2026-12-03T19:58:19.879Z"
+   },
+   "h09": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "A makes it more clear what is happening in each state/each time you enter the train_valid block. However, I would move the comments to the same line more like B, to make it visually cleaner.",
+    "at": "2026-12-03T19:29:49.297Z"
+   },
+   "h10": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "A is simpler",
+    "at": "2026-12-03T19:54:29.950Z"
+   },
+   "h11": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "A is simpler",
+    "at": "2026-12-03T19:56:00.808Z"
+   },
+   "h12": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "A is simpler",
+    "at": "2026-12-03T20:08:12.377Z"
+   },
+   "h13": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "B is easier to read",
+    "at": "2026-12-03T19:53:43.201Z"
+   },
+   "h14": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "B is simpler, don't need to add additional states like A",
+    "at": "2026-12-03T19:53:18.235Z"
+   },
+   "h15": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "Separating the outputs and next state logic is cleaner",
+    "at": "2026-12-03T19:46:32.461Z"
+   },
+   "h16": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "A is more straightforward",
+    "at": "2026-12-03T20:02:31.811Z"
+   },
+   "h17": {
+    "picked": "y",
+    "shown_A": "y",
+    "reason": "The comments and state names are better",
+    "at": "2026-12-03T20:04:39.860Z"
+   },
+   "h18": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "A is easier to read",
+    "at": "2026-12-03T20:00:12.413Z"
+   },
+   "h19": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "Fewer states and easier to read",
+    "at": "2026-12-03T19:42:05.500Z"
+   },
+   "h20": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "The states are easier to read in B",
+    "at": "2026-12-03T20:01:58.977Z"
+   },
+   "h21": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "The for logic in the generate block is cleaner.",
+    "at": "2026-12-03T19:47:39.591Z"
+   },
+   "h22": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "B is easier to read",
+    "at": "2026-12-03T19:48:14.959Z"
+   },
+   "h23": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "B has unnecessary else if statements, A is better.",
+    "at": "2026-12-03T19:32:15.827Z"
+   },
+   "h24": {
+    "picked": "y",
+    "shown_A": "x",
+    "reason": "B is cleaner, A has unnecessary parameters.",
+    "at": "2026-12-03T20:05:34.544Z"
+   },
+   "h25": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "B is much easier to read",
+    "at": "2026-12-03T19:33:00.343Z"
+   },
+   "h26": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "The input/output logic is cleaner in A",
+    "at": "2026-12-03T19:50:57.755Z"
+   },
+   "h27": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "B has better case statements.",
+    "at": "2026-12-03T19:49:06.239Z"
+   },
+   "h28": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "B is easier to read",
+    "at": "2026-12-03T19:54:05.652Z"
+   },
+   "h29": {
+    "picked": "x",
+    "shown_A": "y",
+    "reason": "B is Much cleaner",
+    "at": "2026-12-03T19:46:53.360Z"
+   },
+   "h30": {
+    "picked": "x",
+    "shown_A": "x",
+    "reason": "The comments make it easier to understand what A is doing",
+    "at": "2026-12-03T20:04:07.244Z"
+   }
+  }
+ }
+]

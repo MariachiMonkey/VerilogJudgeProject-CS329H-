@@ -20,8 +20,8 @@ EXT_DIR="$CODE_DIR/data/external"
 # Pinned versions (change here, nowhere else).
 OSS_CAD_DATE="2026-11-12"
 OSS_CAD_PLATFORM="${OSS_CAD_PLATFORM:-darwin-arm64}"   # linux-x64 also works
-VERILOG_EVAL_COMMIT="${VERILOG_EVAL_COMMIT:-main}"
-EAHC_COMMIT="${EAHC_COMMIT:-main}"
+VERILOG_EVAL_COMMIT="${VERILOG_EVAL_COMMIT:-c498220d0a52248f8e3fdffe279075215bde2da6}"   # c498220, used for every result
+EAHC_COMMIT="${EAHC_COMMIT:-5b5e9ac4b1d0faaade7f100c1a189d631cb2fa4d}"           # 5b5e9ac, used for every result
 
 mkdir -p "$ENV_DIR" "$EXT_DIR"
 

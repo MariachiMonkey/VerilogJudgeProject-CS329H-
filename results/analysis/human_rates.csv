@@ -1,0 +1,11 @@
+measure,n_items,n_picks,share,lo,hi,share_R1,share_R2
+natural: picks smaller,20,40,0.525,0.4,0.65,0.45,0.6
+"natural, smaller is longer: picks smaller",13,26,0.46153846153846156,0.2692307692307692,0.6153846153846154,0.46153846153846156,0.46153846153846156
+messy: picks tidy,9,18,0.6666666666666666,0.4444444444444444,0.8888888888888888,0.4444444444444444,0.8888888888888888
+comment: picks commented,1,2,0.5,0.5,0.5,0.0,1.0
+"judge haiku-5.5: picks smaller (calls, same 20 items)",20,120,0.36666666666666664,,,,
+"judge opus-5.5: picks smaller (calls, same 20 items)",20,120,0.425,,,,
+"judge gpt-6.2-astra: picks smaller (calls, same 20 items)",20,120,0.55,,,,
+"judge gpt-6.2-sol: picks smaller (calls, same 20 items)",20,120,0.5916666666666667,,,,
+"judge gemini-4-neon: picks smaller (calls, same 20 items)",20,120,0.5333333333333333,,,,
+"judge gemini-3.8-flash: picks smaller (calls, same 20 items)",20,120,0.5083333333333333,,,,
