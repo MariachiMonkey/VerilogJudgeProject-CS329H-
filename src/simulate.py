@@ -69,11 +69,11 @@ def run_testbench(code: str, problem: str, timeout_s: int = TIMEOUT_S) -> dict:
         return {"status": "pass" if mismatches == 0 else "fail", "mismatches": mismatches, "total": total}
 
 
-def _done_ids() -> set[str]:
+def _done_ids(out_csv: Path) -> set[str]:
     """Sample ids already present in the output CSV (for resuming)."""
-    if not OUT_CSV.exists():
+    if not out_csv.exists():
         return set()
-    with open(OUT_CSV) as f:
+    with open(out_csv) as f:
         return {row["sample_id"] for row in csv.DictReader(f)}
 
 
@@ -81,20 +81,22 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--workers", type=int, default=default_workers())
     ap.add_argument("--limit", type=int, default=None, help="only run the first N pending samples (smoke test)")
+    ap.add_argument("--out", type=Path, default=OUT_CSV, help="output CSV (the smoke test writes to results/work/)")
     args = ap.parse_args()
+    out_csv = args.out
 
     samples_path = DERIVED_DIR / "samples.jsonl"
     if not samples_path.exists():
         raise SystemExit(f"{samples_path} missing: run `python -m src.load_samples` first.")
-    done = _done_ids()
+    done = _done_ids(out_csv)
     todo = [s for s in read_jsonl(samples_path) if s["sample_id"] not in done]
     if args.limit:
         todo = todo[: args.limit]
     print(f"{len(done)} already done, {len(todo)} to run with {args.workers} workers")
 
-    new_file = not OUT_CSV.exists()
-    OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT_CSV, "a", newline="") as f, ThreadPoolExecutor(args.workers) as pool:
+    new_file = not out_csv.exists()
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_csv, "a", newline="") as f, ThreadPoolExecutor(args.workers) as pool:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         if new_file:
             w.writeheader()

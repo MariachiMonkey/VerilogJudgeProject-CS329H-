@@ -7,8 +7,8 @@ For every (judge, job) in the jobs files, keep exactly one outcome:
   * else                                             -> status "missing" (never succeeded)
 Retries are appended to the raw files, which is why a job can have several records. The
 FIRST valid answer is kept: a truncated reply is never valid, so its retry is kept; and if a
-job was accidentally answered twice (337 Gemini 4 Neon ResBench/messy jobs, when two runner
-processes overlapped after a restart on 12/1), the original answer is kept, as if the
+job was accidentally answered twice (337 Gemini 4 Neon jobs in the ResBench best-of-5 file,
+when two runner processes overlapped after a restart on 12/1), the original answer is kept, as if the
 duplicate never happened.
 
 Each row also gets the pair's features (cells, comment-free lengths, edit, proof status)
@@ -62,6 +62,7 @@ def pick_outcome(records: list[dict]) -> tuple[str, dict | None]:
 
 
 def build() -> list[dict]:
+    """One row per (judge, job) over every jobs file, using the keep-one rule above."""
     feats = pair_features()
     judges = load_judges()
     rows = []

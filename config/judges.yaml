@@ -4,7 +4,7 @@
 # system prompt, no automatic fallback to another model on refusal (a refusal is logged).
 #
 # `concurrency` = parallel requests for that judge in run_judges.py.
-# Keys are read from ~/.config/<vendor>-key.txt (never stored in the repo).
+# Keys are read from the files in _KEY_FILES in src/judges.py (listed in the README), never from the repo.
 
 judges:
   haiku-5.5:

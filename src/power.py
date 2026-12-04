@@ -1,4 +1,4 @@
-"""Power simulation for Hyp. 1 (promised in the pre-analysis plan; design approved 12/1).
+"""Power simulation for Hyp. 1 (promised in the pre-analysis plan).
 
 Question: if a judge's TRUE area preference were beta_area = b, how often would this study
 (its real natural pairs, both display orders, 3 repeats) produce a 95% bootstrap interval
@@ -35,6 +35,7 @@ HETERO_SD = 0.5
 
 def design_rows(df: pd.DataFrame, source: str) -> pd.DataFrame:
     """The real natural-pair rows (one judge's worth: pairs x 2 orders x 3 repeats)."""
+    # Opus rows are used only for the pair/order/repeat layout; every main judge saw the same calls.
     nat = df[(df["pair_type"] == "natural") & (df["task"] == "main") & (df["source"] == source)
              & (df["judge"] == "opus-5.5")]
     return nat[["problem", "pair_id", "order", "repeat", "d_area", "d_len", "source"]].reset_index(drop=True)

@@ -1,10 +1,10 @@
 """Run judge jobs in parallel, saving every response, resumable.
 
 A *jobs file* (JSON lines) lists the calls to make. Each job has at least:
-    job_id   unique string, e.g. "natural/Prob138/AB/r0"
+    job_id   unique string, <task>/<pair_id>/<order>/r<k>, e.g. "main/natural/Prob138_.../CodeV-R1/xy/r0"
     prompt   the full prompt text
 plus any metadata (pair_id, order, repeat, task, ...) which is copied into the output.
-Jobs files are built by the pair-construction stage (not yet written).
+Jobs files are built by src/build_jobs.py.
 
 Output: results/judge_raw/<judge>/<jobs-file-stem>.jsonl, one record per job, with the
 job metadata (prompt removed to keep the files small), the judge's full reply, the parsed
@@ -12,7 +12,7 @@ answer and token usage. Jobs whose record already exists without an error are sk
 re-running the same command retries only failures and missing jobs.
 
 Usage:
-    python -m src.run_judges --jobs data/derived/jobs/natural.jsonl --judges haiku-5.5 opus-5.5
+    python -m src.run_judges --jobs data/derived/jobs/main__natural.jsonl --judges haiku-5.5 opus-5.5
     python -m src.run_judges --jobs ... --judges haiku-5.5 --limit 10      # dry run
 """
 from __future__ import annotations
@@ -42,8 +42,8 @@ def is_truncated(r: dict) -> bool:
 def _finished_ids(path: Path, retry_truncated: bool = False) -> set[str]:
     """Job ids with a saved record and no error (and, optionally, not truncated).
 
-    A job can have several records (retries are appended). Analysis keeps, per job, the
-    latest record with a valid answer, else the latest record (see src/analysis loading).
+    A job can have several records because retries are appended. src/load_judgments.py keeps
+    the first record with a valid answer, else the latest error-free record.
     """
     if not path.exists():
         return set()

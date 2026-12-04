@@ -4,20 +4,21 @@ For each passing sample, one Yosys run gives:
   * latch count: after `proc`, the number of $dlatch/$adlatch/$dlatchsr cells. A latch in a
     design that passes usually means an incomplete combinational assignment (bad practice).
   * cell count: after a generic synthesis
-        synth -flatten -top TopModule; abc -g AND,OR,XOR,MUX; opt_clean; stat
-    Every cell counts 1 (gates, inverters, muxes and flip-flops alike). This is the
-    "area" in Eq. 1 (c = log2 cells). It is a technology-independent proxy for area, not a
-    real standard-cell area.
+        synth [-nofsm] -flatten -top TopModule; abc -g AND,OR,XOR,MUX; opt_clean; stat
+    Every cell counts 1 (gates, inverters, muxes and flip-flops alike). The -nofsm count
+    (results/hw_results_nofsm.csv) is the area in Eq. 1 (c = log2 cells), because default
+    synth re-encodes state machines (e.g. to one-hot), which changes 5% of designs for
+    reasons not visible in the code. It is a technology-independent proxy, not standard-cell area.
 We also store the per-type breakdown and the flip-flop count so area can be split later.
 
 Text features (comment-free length, has_comments, dedupe key) come from src.normalize.
 
-Output: results/hw_results.csv, one row per passing sample:
+Output: results/hw_results.csv, or results/hw_results_nofsm.csv with --nofsm; one row per passing sample:
     sample_id, model, problem, synth_status, latches, cells, ffs, cell_types,
     length, has_comments, dedupe_key
 synth_status: ok, yosys_error, timeout. Resumable like the simulator.
 
-Usage: python -m src.synth [--workers N] [--limit N]
+Usage: python -m src.synth [--nofsm] [--workers N] [--limit N]
 """
 from __future__ import annotations
 
@@ -54,7 +55,6 @@ def yosys_script(nofsm: bool = False) -> str:
     )
 
 
-YOSYS_SCRIPT = yosys_script()  # default measurement
 _CELLS_RE = re.compile(r"^\s*(\d+)\s+cells\s*$", re.M)
 _TYPE_RE = re.compile(r"^\s*(\d+)\s+(\$\S+)\s*$", re.M)
 _LATCH_RE = re.compile(r"(\d+)\s+objects")
@@ -88,6 +88,7 @@ def measure(code: str, timeout_s: int = TIMEOUT_S, nofsm: bool = False) -> dict:
 
 
 def _passing_ids() -> set[str]:
+    """Sample ids that passed the testbench run (results/sim_results.csv)."""
     with open(SIM_CSV) as f:
         return {r["sample_id"] for r in csv.DictReader(f) if r["status"] == "pass"}
 
@@ -105,8 +106,9 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--nofsm", action="store_true",
                     help="disable FSM re-encoding; writes results/hw_results_nofsm.csv")
+    ap.add_argument("--out", type=Path, default=None, help="output CSV (the smoke test writes to results/work/)")
     args = ap.parse_args()
-    out_csv = OUT_CSV_NOFSM if args.nofsm else OUT_CSV
+    out_csv = args.out or (OUT_CSV_NOFSM if args.nofsm else OUT_CSV)
 
     if not SIM_CSV.exists():
         raise SystemExit(f"{SIM_CSV} missing: run `python -m src.simulate` first.")
@@ -118,6 +120,7 @@ def main() -> None:
     print(f"{len(passing)} passing samples, {len(done)} done, {len(todo)} to run")
 
     new_file = not out_csv.exists()
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
     with open(out_csv, "a", newline="") as f, ThreadPoolExecutor(args.workers) as pool:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         if new_file:

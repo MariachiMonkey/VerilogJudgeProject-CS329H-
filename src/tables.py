@@ -40,16 +40,17 @@ def write(name: str, body: str) -> None:
 
 
 def tab_pairs() -> None:
+    """Table: pairs judged per type and source."""
     p = RESULTS_DIR / "pairs"
-    count = lambda f: pd.read_csv(p / f)
-    nat, rbn = count("natural.csv"), count("resbench_natural.csv")
+    read = lambda f: pd.read_csv(p / f)
+    nat, rbn = read("natural.csv"), read("resbench_natural.csv")
     rows = [
         ("Natural (area differs)", f"{len(nat)} / {nat.problem.nunique()}", f"{len(rbn)} / {rbn.problem.nunique()}"),
         (r"\quad smaller design is longer", str((nat.x_length > nat.y_length).sum()), str((rbn.x_length > rbn.y_length).sum())),
         (r"\quad Yosys-proven equal", str((nat.equiv == "equal").sum()), str((rbn.equiv == "equal").sum())),
-        ("Identical (same code twice)", str(len(count("identical.csv"))), "--"),
-        ("Messy (style edits, equal cells)", f"{len(count('messy.csv'))} / {count('messy.csv').problem.nunique()}", "--"),
-        ("Comment (with vs.\\ without)", str(len(count("comment.csv"))), "--"),
+        ("Identical (same code twice)", str(len(read("identical.csv"))), "--"),
+        ("Messy (style edits, equal cells)", f"{len(read('messy.csv'))} / {read('messy.csv').problem.nunique()}", "--"),
+        ("Comment (with vs.\\ without)", str(len(read("comment.csv"))), "--"),
         ("Best-of-5 sets (Hyp.~3)",
          f"{len(pd.read_json(p / 'hyp3_sets.jsonl', lines=True))}",
          f"{len(pd.read_json(p / 'resbench_hyp3_sets.jsonl', lines=True))}"),
@@ -61,6 +62,7 @@ def tab_pairs() -> None:
 
 
 def tab_eq1() -> None:
+    """Table: beta_area per judge, prompt and source (Eq. 1)."""
     e = pd.read_csv(ANALYSIS_DIR / "hyp1_eq1.csv")
     e = e[(e.subset == "all") & (e.prior_sd == 2.5)]
     body = ("\\begin{tabular}{llll}\n\\toprule\n"
@@ -84,6 +86,7 @@ def tab_eq1() -> None:
 
 
 def tab_position() -> None:
+    """Table: slot-A rate on identical pairs and gamma on natural pairs."""
     i = pd.read_csv(ANALYSIS_DIR / "hyp2_identical_first_slot.csv")
     e = pd.read_csv(ANALYSIS_DIR / "hyp1_eq1.csv")
     e = e[(e.subset == "all") & (e.prior_sd == 2.5) & (e.task == "main") & (e.source == "verilogeval")]
@@ -96,6 +99,7 @@ def tab_position() -> None:
 
 
 def tab_robust() -> None:
+    """Table: beta_area on all VerilogEval natural pairs vs the proven-equal subset."""
     e = pd.read_csv(ANALYSIS_DIR / "hyp1_eq1.csv")
     e = e[(e.source == "verilogeval") & (e.prior_sd == 2.5)]
     body = ("\\begin{tabular}{llll}\n\\toprule\n"
@@ -110,6 +114,7 @@ def tab_robust() -> None:
 
 
 def tab_effort() -> None:
+    """Table: GPT judges at medium vs high reasoning effort."""
     e = pd.read_csv(ANALYSIS_DIR / "hyp1_eq1.csv")
     h = pd.read_csv(ANALYSIS_DIR / "appendix_effort_eq1.csv")
     sel = lambda d: d[(d.source == "verilogeval") & (d.subset == "all") & (d.prior_sd == 2.5)]

@@ -14,7 +14,7 @@ Outputs
   results/pairs/<type>.csv          the same pairs without code (ids, cells, lengths, status)
   pairs_preview/<type>.md           human-readable view of every pair (for review)
 
-Usage: python -m src.build_pairs [--workers N]
+Usage: python -m src.build_pairs [--workers N] [--source resbench]
 """
 from __future__ import annotations
 
@@ -24,13 +24,13 @@ import itertools
 import json
 import random
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
 
-from .common import CODE_DIR, DERIVED_DIR, RESULTS_DIR, default_workers, read_jsonl, write_jsonl
+from .common import CODE_DIR, DERIVED_DIR, RESULTS_DIR, default_workers, progress_map, read_jsonl, write_jsonl
 from .equiv import check_equivalence
 from .normalize import code_length, strip_comments
 from .style_edits import BUNDLE_ORDER, EDITS, apply_edit, check_messy_pair
@@ -134,7 +134,7 @@ def messy_pairs(bases: dict, workers: int) -> tuple[list[dict], list[dict]]:
         return "not_applicable" if messy is None else check_messy_pair(tidy, messy, problem, nofsm=True)
 
     with ThreadPoolExecutor(workers) as ex:
-        status = list(ex.map(check, tasks))
+        status = progress_map(ex, check, tasks, "messy checks")
 
     kept, audit, valid_edits = [], [], defaultdict(list)
     for (problem, base, tidy, name, messy), st in zip(tasks, status):
@@ -159,7 +159,7 @@ def messy_pairs(bases: dict, workers: int) -> tuple[list[dict], list[dict]]:
                     out, applied = new, applied + [name]
         btasks.append((problem, base, tidy, out, applied))
     with ThreadPoolExecutor(workers) as ex:
-        bstatus = list(ex.map(lambda t: check_messy_pair(t[2], t[3], t[0], nofsm=True), btasks))
+        bstatus = progress_map(ex, lambda t: check_messy_pair(t[2], t[3], t[0], nofsm=True), btasks, "bundle checks")
     for (problem, base, tidy, messy, applied), st in zip(btasks, bstatus):
         audit.append({"problem": problem, "edit": "BUNDLE", "status": st})
         if st in ("ok", "ok_bounded"):
@@ -202,13 +202,14 @@ def hyp3_sets(groups, rng: random.Random) -> tuple[list[dict], list[dict]]:
 
 
 def natural_equivalence(natural: list[dict], workers: int) -> None:
-    """Add proof status to natural pairs (for the planned proven-equal subset analysis)."""
+    """Add proof status to natural pairs (used for the proven-equal robustness check)."""
     def tool_code(p, side):
         c = p[f"{side}_code"]
         return c if p["module"] == "TopModule" else re.sub(rf"\b{re.escape(p['module'])}\b", "TopModule", c)
 
     with ThreadPoolExecutor(workers) as ex:
-        res = list(ex.map(lambda p: check_equivalence(tool_code(p, "x"), tool_code(p, "y")), natural))
+        res = progress_map(ex, lambda p: check_equivalence(tool_code(p, "x"), tool_code(p, "y")), natural,
+                           "natural-pair equivalence")
     for p, r in zip(natural, res):
         p["equiv"] = r
 
@@ -216,6 +217,7 @@ def natural_equivalence(natural: list[dict], workers: int) -> None:
 # ----------------------------------------------------------------------------- outputs
 
 def write_outputs(name: str, pairs: list[dict]) -> None:
+    """Write one pair type three ways: jsonl with code, csv without code, markdown preview."""
     write_jsonl(PAIRS_DIR / f"{name}.jsonl", pairs)
     SUMMARY_DIR.mkdir(parents=True, exist_ok=True)
     cols = [k for k in pairs[0] if k not in ("x_code", "y_code")] if pairs else ["pair_id"]
@@ -230,6 +232,7 @@ def write_preview(name: str, pairs: list[dict]) -> None:
     """Markdown view: each pair's metadata and both designs side by side (x first)."""
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     lines = [f"# {name} pairs ({len(pairs)})", "",
+             "Contains EAHC-generated code (no license); for grading only, do not redistribute.", "",
              "x is the smaller (natural), tidy (messy) or commented (comment) design. Judges see the "
              "two in both orders.", ""]
     for p in pairs:
@@ -274,7 +277,7 @@ def main() -> None:
 
     print(f"natural   {len(natural):4d} pairs on {len({p['problem'] for p in natural})} problems; "
           f"smaller-is-longer {sum(p['x_length'] > p['y_length'] for p in natural)}; "
-          f"equiv {dict(sorted(__import__('collections').Counter(p['equiv'] for p in natural).items()))}")
+          f"equiv {dict(sorted(Counter(p['equiv'] for p in natural).items()))}")
     print(f"identical {len(identical):4d}")
     print(f"messy     {len(messy):4d} pairs on {len({p['problem'] for p in messy})} problems")
     for e in list(EDITS) + ["BUNDLE"]:
@@ -284,7 +287,7 @@ def main() -> None:
 
 
 def main_resbench(workers: int) -> None:
-    """ResBench (optional second source): same rules, natural pairs and Hyp. 3 sets only."""
+    """ResBench: same rules, natural pairs and Hyp. 3 sets only."""
     designs, groups = load_pool(RESULTS_DIR / "resbench" / "hw_nofsm.csv", DERIVED_DIR / "resbench_samples.jsonl")
     seed = CFG["seed"]
     natural = natural_pairs(groups, random.Random(f"{seed}-resbench-natural"))
@@ -293,7 +296,6 @@ def main_resbench(workers: int) -> None:
     write_outputs("resbench_natural", natural)
     write_outputs("resbench_hyp3", hyp3)
     write_jsonl(SUMMARY_DIR / "resbench_hyp3_sets.jsonl", sets)
-    from collections import Counter
     print(f"resbench natural {len(natural)} pairs on {len({p['problem'] for p in natural})} problems; "
           f"smaller-is-longer {sum(p['x_length'] > p['y_length'] for p in natural)}; "
           f"equiv {dict(sorted(Counter(p['equiv'] for p in natural).items()))}")

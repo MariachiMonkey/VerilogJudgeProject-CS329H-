@@ -8,8 +8,8 @@ Each record keeps everything needed to audit a judgment later:
     model_returned the model id the vendor says actually answered
     input_tokens, output_tokens, latency_s, error
 
-API keys are read from ~/.config/{anthropic,openai,gemini}-key.txt at first use and never
-printed or written anywhere.
+API keys are read at first use from the files in _KEY_FILES below (listed in the README) and
+are never printed or written anywhere.
 """
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ def _ask_openai(cfg: dict, prompt: str) -> dict:
 
 
 def _ask_gemini(cfg: dict, prompt: str) -> dict:
-    # NOTE: written against google-genai; verify field names on the first real call.
+    # Output tokens include thinking tokens, which Gemini reports separately.
     from google.genai import types
     r = _client("gemini").models.generate_content(
         model=cfg["model"],

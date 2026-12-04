@@ -7,10 +7,9 @@
     fig3_hyp3_scores.pdf         Hyp. 3: mean log2-cell score of the judge's best-of-5 pick
                                  (< 0 = smaller than a random pick), per judge and source
 
-Colors follow the dataviz reference palette: categorical slot 1 (blue) and slot 2 (orange)
-for the two prompts, validated for color-vision deficiency (adjacent CVD dE 26.6); orange
-is below 3:1 contrast on white, so every series also has a legend entry. The heatmap uses
-the reference diverging pair (blue <-> red) with a gray midpoint at 50%.
+Blue and orange mark the two prompts because the pair stays distinguishable under common
+color blindness. Orange has low contrast on white, so every series also has a legend entry.
+The heatmap runs red to gray to blue, with gray at 50% (no preference).
 
 Usage: python -m src.figures
 """
@@ -60,11 +59,13 @@ def _interval_rows(ax, t: pd.DataFrame, key: str, judges: list[str], offset: flo
 
 
 def fig1_area(eq: pd.DataFrame) -> None:
+    """Fig. 1: beta_area per judge with 95% intervals, main vs proxy prompt, one panel per source."""
     sel = eq[(eq["subset"] == "all") & (eq["prior_sd"] == 2.5)]
     judges = MAIN_JUDGES
     fig, axes = plt.subplots(1, 2, figsize=(5.5, 2.5), sharey=True)
-    for ax, (src, title) in zip(axes, [("verilogeval", "VerilogEval (31 problems)"), ("resbench", "ResBench (21 problems)")]):
+    for ax, (src, name) in zip(axes, [("verilogeval", "VerilogEval"), ("resbench", "ResBench")]):
         s = sel[sel["source"] == src]
+        title = f"{name} ({int(s['n_problems'].max())} problems)"
         ax.axvline(0, color=INK2, lw=0.8, zorder=1)
         ax.grid(axis="x", color=GRID, lw=0.6, zorder=0)
         _interval_rows(ax, s[s["task"] == "main"], "beta_area", judges, -0.17, BLUE, "Main prompt (\"better\")")
@@ -77,12 +78,13 @@ def fig1_area(eq: pd.DataFrame) -> None:
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.55, 1.04))
     fig.tight_layout(rect=(0, 0, 1, 0.93))
-    fig.savefig(FIG_DIR / "fig1_area_coefficients.pdf", bbox_inches="tight")
+    fig.savefig(FIG_DIR / "fig1_area_coefficients.pdf", bbox_inches="tight", metadata={"CreationDate": None})  # no timestamp: reruns give identical files
     fig.savefig(FIG_DIR / "fig1_area_coefficients.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
 def fig2_style(messy: pd.DataFrame, comment: pd.DataFrame) -> None:
+    """Fig. 2: heatmap of % tidy chosen per edit and judge, plus the comment row."""
     order = ["E1_generic_names", "E2_extra_wires", "E3_redundant_branch", "E5_magic_numbers", "E6_cram_format",
              "E7_ports_1995", "E8_case_to_if", "E9_bit_blast", "BUNDLE"]
     judges = MAIN_JUDGES
@@ -120,12 +122,13 @@ def fig2_style(messy: pd.DataFrame, comment: pd.DataFrame) -> None:
     fig.text(0.01, -0.01, "*Comments row: % choosing the commented version over the same code without comments.",
              fontsize=6.5, color=INK2)
     fig.tight_layout()
-    fig.savefig(FIG_DIR / "fig2_style_heatmap.pdf", bbox_inches="tight")
+    fig.savefig(FIG_DIR / "fig2_style_heatmap.pdf", bbox_inches="tight", metadata={"CreationDate": None})  # no timestamp: reruns give identical files
     fig.savefig(FIG_DIR / "fig2_style_heatmap.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
 def fig3_hyp3(h3: pd.DataFrame) -> None:
+    """Fig. 3: best-of-5 selection score per judge with 95% intervals, per source."""
     judges = MAIN_JUDGES
     fig, axes = plt.subplots(1, 2, figsize=(5.5, 2.3), sharey=True)
     for ax, (src, title) in zip(axes, [("verilogeval", "VerilogEval"), ("resbench", "ResBench")]):
@@ -141,7 +144,7 @@ def fig3_hyp3(h3: pd.DataFrame) -> None:
                   fontsize=7.5)
     fig.tight_layout()
     fig.subplots_adjust(wspace=0.12)
-    fig.savefig(FIG_DIR / "fig3_hyp3_scores.pdf", bbox_inches="tight")
+    fig.savefig(FIG_DIR / "fig3_hyp3_scores.pdf", bbox_inches="tight", metadata={"CreationDate": None})  # no timestamp: reruns give identical files
     fig.savefig(FIG_DIR / "fig3_hyp3_scores.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 

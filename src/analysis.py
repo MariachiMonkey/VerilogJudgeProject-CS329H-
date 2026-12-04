@@ -1,4 +1,4 @@
-"""Stage 7: the pre-registered analysis (design: Concept/ANALYSIS_PLAN.md, decisions 12/1).
+"""Stage 7: the analysis set out in the pre-analysis plan (Eq. 1, Hyp. 1-3).
 
 Input : results/judgments.csv (src.load_judgments), results/pairs/*hyp3_sets.jsonl
 Output: results/analysis/*.csv (one table per analysis; figures are made by src.figures)
@@ -57,7 +57,7 @@ def load(path: Path = RESULTS_DIR / "judgments.csv") -> pd.DataFrame:
 
 
 def validity_table(df: pd.DataFrame) -> pd.DataFrame:
-    """Decision 1: count valid / invalid / missing per judge, task and pair type."""
+    """Count valid / invalid / missing answers per judge, source, task and pair type."""
     t = df.groupby(["judge", "source", "task", "pair_type", "status"]).size().unstack("status", fill_value=0)
     for c in ("valid", "invalid", "missing"):
         if c not in t:
@@ -197,7 +197,7 @@ def hyp3_selection(df: pd.DataFrame, judges: list[str]) -> pd.DataFrame:
     """Per (judge, set): the judge's best-of-5 pick and its score.
 
     wins(design) = calls it won among the set's 20 calls (10 pairs x 2 orders).
-    selected = most wins; ties broken at random (seed 329, independent per judge and set).
+    selected = most wins; ties broken at random by one RNG (seed 329), drawn in judge-then-set order.
     score = log2 cells(selected) - mean log2 cells of the 5 designs  (< 0: smaller than a
     random pick would be on average).
     """

@@ -1,0 +1,17 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Judge & Vendor & \$/1M in / out & Calls & Output tok./call & Cost (\$) & \$ per 1k calls \\
+\midrule
+Haiku 5.5 & Anthropic & 0.1 / 0.5 & 6,040 & 501 & 2.21 & 0.37 \\
+Opus 5.5 & Anthropic & 4 / 20 & 6,040 & 245 & 57.58 & 9.53 \\
+GPT-6.2 Astra & OpenAI & 8 / 40 & 6,040 & 22 & 45.53 & 7.54 \\
+GPT-6.2 Sol & OpenAI & 2 / 10 & 6,040 & 23 & 11.45 & 1.90 \\
+Gemini 4 Neon & Google & 3 / 15 & 6,040 & 1,710 & 172.65 (+21.92) & 28.58 \\
+Gemini 3.8 Flash & Google & 0.75 / 3.75 & 6,040 & 819 & 22.87 & 3.79 \\
+\midrule
+Astra, high effort$^\dagger$ & OpenAI & 8 / 40 & 840 & 153 & 11.45 & 13.63 \\
+Sol, high effort$^\dagger$ & OpenAI & 2 / 10 & 840 & 150 & 2.84 & 3.38 \\
+\midrule
+Total & & & & & 348.49 & \\
+\bottomrule
+\end{tabular}

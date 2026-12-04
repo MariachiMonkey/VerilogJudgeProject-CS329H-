@@ -1,5 +1,5 @@
 # Pair-selection settings, decided from cell counts only, before any judge was run
-# (decided with Mihir on 2026-11-28). Changing anything here changes the experiment.
+# (fixed on 2026-11-28). Changing anything here changes the experiment.
 
 seed: 329
 

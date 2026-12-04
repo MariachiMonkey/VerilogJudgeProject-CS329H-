@@ -1,4 +1,4 @@
-"""Step 7: human labels as a sanity check on the judge findings (design approved by Mihir 12/3).
+"""Stage 7b: human labels as a sanity check on the judge findings.
 
 Input : data/human_labels/labels.json  (2 anonymous reviewers x 30 items, exported from the
                                         labeling page; "picked" = x or y)
@@ -10,7 +10,7 @@ Output: results/analysis/human_*.csv, results/tables/tab_human.tex
                           (pooled over reviewers), also the 13 smaller-is-longer items.
 2. Human-judge agreement  judge pick per pair = majority of its valid main-prompt calls
                           (6 = 2 orders x 3 repeats; 3-3 ties excluded); share of human picks
-                          that match it. Ceiling: the judge's mean agreement with the other judges.
+                          that match it. Reference: the judge's mean agreement with the other five judges.
 3. Human-human agreement  share of items where R1 and R2 picked the same design (+ Cohen's kappa).
 4. Style check            share of tidy picks on the 9 messy items; commented pick on the comment item.
 5. Reasons                keyword tally of the free-text reasons.
@@ -21,7 +21,6 @@ Usage: python -m src.human_analysis
 """
 from __future__ import annotations
 
-import itertools
 import json
 import re
 
@@ -29,6 +28,7 @@ import numpy as np
 import pandas as pd
 
 from .analysis import MAIN_JUDGES, OUT_DIR, SEED
+from .figures import LABEL
 from .common import CODE_DIR, DERIVED_DIR, RESULTS_DIR
 
 N_BOOT = 2000
@@ -45,6 +45,8 @@ REASON_CATEGORIES = {   # a reason can fall in several categories
 
 def load_human() -> pd.DataFrame:
     """One row per (reviewer, item) with item metadata; smaller_or_tidy = picked x."""
+    if not ITEMS.exists():
+        raise SystemExit(f"{ITEMS} not found: run python -m src.build_pairs (stage 4), then python -m src.human_labels")
     items = pd.DataFrame(json.load(open(ITEMS)))
     items["smaller_is_longer"] = (items["kind"] == "natural") & (items["x_length"] > items["y_length"])
     rows = [{"reviewer": r["reviewer"], "item": k, **a}
@@ -121,7 +123,6 @@ def main() -> None:
         row["ties_excluded"] = int(a.isna().sum())
         agree.append(row)
     agree = pd.DataFrame(agree)
-    pairs = [(j, k) for j, k in itertools.combinations(MAIN_JUDGES, 2)]
     judge_judge = np.mean([agree.loc[agree["judge"] == j, "mean_agree_other_judges"].item() for j in MAIN_JUDGES])
 
     # 3: human-human agreement (2 reviewers)
@@ -155,8 +156,7 @@ def main() -> None:
 def write_table(rates: pd.DataFrame, agree: pd.DataFrame, po: float, kappa: float) -> None:
     """Small LaTeX table: human rates (left) and human-judge agreement (right)."""
     pct = lambda v: f"{100 * v:.0f}"
-    names = {"haiku-5.5": "Haiku 5.5", "opus-5.5": "Opus 5.5", "gpt-6.2-astra": "GPT-6.2 Astra",
-             "gpt-6.2-sol": "GPT-6.2 Sol", "gemini-4-neon": "Gemini 4 Neon", "gemini-3.8-flash": "Gemini 3.8 Flash"}
+    names = LABEL
     r = rates.set_index("measure")
     lines = [r"\begin{tabular}{lrr@{\hskip 1.5em}lrr}", r"\toprule",
              r"Human picks (2 reviewers) & \% & 95\% CI & Judge & agrees w/ humans (\%) & w/ other judges (\%) \\",

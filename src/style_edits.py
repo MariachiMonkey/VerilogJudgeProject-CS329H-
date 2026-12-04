@@ -13,13 +13,15 @@ the author before any judge ran:
     E8 case_to_if        `case` statements rewritten as if / else-if chains
     E9 bit_blast         bitwise vector assigns expanded per bit, and `x == const`
                          comparisons hand-decoded into AND-ed bits
-    BUNDLE               all applicable edits applied in sequence
+    BUNDLE               the edits that passed on their own, applied in BUNDLE_ORDER
+                         (see src/build_pairs.py)
+(There is no E4: it was proposed but not chosen; the other numbers are kept as designed.)
 
 These are text transformations, not a full Verilog parser, so they can occasionally produce
 code that is wrong or changes behavior. That is why no rewrite is trusted on its own:
 `check_messy_pair` keeps a pair only if the messy design (1) passes the problem's testbench,
-(2) is proven equivalent to the tidy design by the Yosys SAT miter, and (3) has the same
-cell count. Rewrites that fail any check are discarded and counted.
+(2) is proven equivalent to the tidy design by the Yosys SAT miter, or shows no difference
+within 40 cycles (marked 'bounded'), and (3) has the same cell count. Rewrites that fail any check are discarded and counted.
 """
 from __future__ import annotations
 
@@ -153,6 +155,7 @@ def _ranges(code: str) -> dict[str, str]:
 
 
 def _numeric_range(rng: str) -> tuple[int, int] | None:
+    """Parse a constant range like "[7:0]" into (msb, lsb); None if not numeric."""
     m = re.fullmatch(r"\[\s*(\d+)\s*:\s*(\d+)\s*\]", rng.strip())
     return (int(m.group(1)), int(m.group(2))) if m else None
 
@@ -170,6 +173,8 @@ def _indent_rest(text: str, indent: str) -> str:
 
 
 def _replace_ident(code: str, old: str, new: str) -> str:
+    """Replace whole-word `old`; the look-behind skips ' and ` so sized literals (8'hFF)
+    and macros are not touched."""
     return re.sub(rf"(?<![A-Za-z0-9_$'`]){re.escape(old)}(?![A-Za-z0-9_$])", new, code)
 
 
@@ -245,6 +250,7 @@ def redundant_branch(code: str) -> str | None:
 
 
 def _duplicate_first_if(code: str) -> str | None:
+    """Kind (b) of E3: repeat the first if/else's condition as an unreachable `else if`."""
     for m in re.finditer(r"(?<![A-Za-z0-9_$])if\s*\(", code):
         if code[:m.start()].rstrip().endswith("else"):
             continue
@@ -286,6 +292,7 @@ def _hold_else_all(code: str) -> str | None:
 
 
 def _add_hold_else(seg: str) -> tuple[str, int]:
+    """Add `else q <= q;` to each if without an else in one clocked block; returns (code, count)."""
     pat = re.compile(rf"\bif\s*\(")
     res, pos, n = [], 0, 0
     for m in pat.finditer(seg):
@@ -493,7 +500,7 @@ def _case_to_if_once(code: str) -> str | None:
 def case_to_if(code: str) -> str | None:
     """E8: rewrite every plain `case` (not casez/casex/unique/priority) as if/else-if."""
     out, n = code, 0
-    while n < 20:
+    while n < 20:  # cap guards against a rewrite loop on odd code
         new = _case_to_if_once(out)
         if new is None:
             break
@@ -597,7 +604,10 @@ BUNDLE_ORDER = ["E8_case_to_if", "E5_magic_numbers", "E3_redundant_branch", "E9_
 
 
 def bundle(code: str) -> tuple[str | None, list[str]]:
-    """Apply every applicable edit in BUNDLE_ORDER. Returns (code, list of edits applied)."""
+    """Apply every applicable edit in BUNDLE_ORDER. Returns (code, list of edits applied).
+
+    Not used by the pipeline (src/build_pairs.py bundles only edits that passed on their
+    own); kept for interactive testing."""
     out, applied = code, []
     for name in BUNDLE_ORDER:
         try:
@@ -623,8 +633,9 @@ def check_messy_pair(tidy: str, messy: str, problem: str, nofsm: bool = True) ->
     """Decide whether (tidy, messy) is a valid same-behavior pair.
 
     Returns "ok" (proved equal), "ok_bounded" (no difference within 40 cycles, proof not
-    closed; testbench and cell checks still passed), or the first failed check: "fails_testbench", "not_equivalent:<equal|differ|
-    error|timeout>", "cells_differ", "synth_error". `nofsm` selects the area definition.
+    closed; testbench and cell checks still passed), or the first failed check:
+    "fails_testbench", "not_equivalent:<differ|error|timeout>", "cells_differ",
+    "synth_error". `nofsm` selects the area definition.
     """
     from .equiv import check_equivalence
     from .simulate import run_testbench

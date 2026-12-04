@@ -1,16 +1,15 @@
-"""Optional second problem source: ResBench (Guo & Zhao, HEART '25, arXiv 2503.08823).
+"""Second problem source: ResBench (Guo & Zhao, HEART '25, arXiv 2503.08823).
 
 ResBench has 56 problems in 12 categories and was built so that problems "allow multiple
 resource-aware optimization strategies" (Sec. 3.1), which suits an area study. EAHC ships
 10 samples x 56 problems for 10 models (resbench/results/pass10_<model>.json) and the
 problem file with spec, module header and a self-checking testbench.
 
-This module runs the same pipeline as stages 1-3 on ResBench, kept separate from the
-VerilogEval results until the author decides whether to include it:
+This module runs ResBench through the same stages 1-3 as VerilogEval:
     load -> testbench (Icarus) -> Yosys -nofsm cells/latches -> text features
 Differences from VerilogEval:
   * designs keep their problem's module name (e.g. parity_8bit). Yosys tooling expects
-    TopModule, so a renamed COPY is measured; judges would see the original code.
+    TopModule, so a renamed COPY is measured; judges see the original code.
   * pass = the testbench prints "All tests passed" (and not "Some tests failed").
   * ResBench measured LUTs with Vivado on a Zynq-7000; we use the same Yosys generic cell
     count as for VerilogEval, so numbers are not comparable with the paper's Table 5.
@@ -54,6 +53,7 @@ def spec_text(problem: dict) -> str:
 
 
 def load_samples(problems: dict) -> list[dict]:
+    """Read EAHC's ResBench samples (10 per model and problem) into one list of rows."""
     rows = []
     for path in sorted(RB_DIR.glob("results/pass10_*.json")):
         model = path.stem[len("pass10_"):].replace("gpt_5", "gpt-5")

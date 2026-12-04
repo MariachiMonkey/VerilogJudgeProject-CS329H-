@@ -1,6 +1,6 @@
 """Human-label set: 30 pairs re-judged by engineers (Lecture 14: re-check a judge finding on humans).
 
-Selection (proposed 12/1, reviewed by Mihir):
+Selection:
   A. 20 natural VerilogEval pairs, one per problem that has a Yosys-proven-equal natural pair
      (so neither design is functionally "wrong"). Within a problem, prefer a pair whose smaller
      design is the LONGER code (the proxy-test case); otherwise any proven-equal pair.
@@ -30,6 +30,8 @@ EDITS = ["E1_generic_names", "E2_extra_wires", "E3_redundant_branch", "E5_magic_
 def main() -> None:
     rng = random.Random("329-human")
     pairs = lambda n: list(read_jsonl(DERIVED_DIR / "pairs" / f"{n}.jsonl"))
+    if not (DERIVED_DIR / "pairs" / "natural.jsonl").exists():
+        raise SystemExit("data/derived/pairs/ not found: run python -m src.build_pairs (stage 4) first")
     chosen = []
 
     # A. natural, proven equal, one per problem, prefer smaller-is-longer

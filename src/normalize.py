@@ -27,7 +27,7 @@ def strip_comments(code: str) -> str:
         tok = m.group(0)
         if tok.startswith('"'):
             return tok
-        # Keep line structure for block comments so line counts stay meaningful.
+        # Keep newlines for block comments so the tokens on either side are not glued together.
         return "\n" * tok.count("\n") if tok.startswith("/*") else ""
 
     no_comments = _TOKEN_RE.sub(repl, code)

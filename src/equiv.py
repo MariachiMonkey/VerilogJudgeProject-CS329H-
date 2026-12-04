@@ -43,7 +43,7 @@ def _suffix_modules(code: str, suffix: str) -> str:
 
 
 def check_equivalence(code_a: str, code_b: str, timeout_s: int = TIMEOUT_S) -> str:
-    """Return 'equal', 'differ', 'error' or 'timeout' for two TopModule designs."""
+    """Return 'equal', 'bounded', 'differ', 'error' or 'timeout' (see the module docstring)."""
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=WORK_DIR) as tmp:
         tmp = Path(tmp)

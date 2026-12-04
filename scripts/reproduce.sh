@@ -1,28 +1,31 @@
 #!/usr/bin/env bash
 # One command to reproduce the results from scratch.
 #
-#   bash scripts/reproduce.sh              # everything except judge API calls: re-derives all
-#                                           # pairs and tables, and uses the saved judge replies
-#                                           # in results/judge_raw/ (no API keys needed)
-#   bash scripts/reproduce.sh --call-judges # also (re)run judges for any missing replies
-#                                           # (needs API keys; ~$345 at Nov-2026 list prices from zero)
-#   bash scripts/reproduce.sh --quick       # smoke test: 200 samples through stages 1-3 only
-#   bash scripts/reproduce.sh --fresh       # delete committed measurement CSVs first, so stages
-#                                           # 2-3 re-measure everything instead of reusing them
+#   bash scripts/reproduce.sh              # everything except judge API calls: rebuilds pairs,
+#                                           # jobs, analysis, figures and tables from the saved
+#                                           # judge replies in results/judge_raw/ (no API keys).
+#                                           # Stages 2-3 reuse the committed sim/hw CSVs (resumable)
+#   bash scripts/reproduce.sh --fresh       # same, but delete those CSVs first so stages 2-3
+#                                           # re-measure every design (~1 h more)
+#   bash scripts/reproduce.sh --quick       # smoke test (~1 min after setup): re-simulates 200
+#                                           # designs and re-synthesizes 50 into results/work/,
+#                                           # then checks they match the committed results
+#   bash scripts/reproduce.sh --call-judges # also call judges for any missing replies
+#                                           # (needs API keys; ~$348 at Nov-2026 list prices from zero)
 #
-# Fastest check (seconds, no tools or data): python -m src.analysis && python -m src.figures
-# regenerates every table and figure from the committed results/judgments.csv.
+# Fastest check (no tools or data needed): see "Quickstart" in README.md.
 #
 # Stages and outputs:
 #   0  setup_tools.sh          OSS CAD Suite + VerilogEval + EAHC samples        (~2 min)
 #   1  src.load_samples        data/derived/samples.jsonl                        (seconds)
 #   2  src.simulate            results/sim_results.csv                          (~10 min)
-#   3  src.synth [--nofsm]     results/hw_results.csv, hw_results_nofsm.csv     (~20 min)
-#   3b src.resbench            results/resbench/ (optional second source)       (~60 min)
-#   4  src.build_pairs         data/derived/pairs/, results/pairs/, pairs_preview/ (~15 min)
+#   3  src.synth, --nofsm      results/hw_results.csv, hw_results_nofsm.csv     (~20 min)
+#   3b src.resbench            results/resbench/ (second problem source)       (~60 min)
+#   4  src.build_pairs         data/derived/pairs/, results/pairs/, pairs_preview/ (~20-30 min;
+#                              Yosys equivalence proofs, up to 900 s each)
 #   5  src.build_jobs (always) + src.run_judges (only with --call-judges)
 #   6  src.load_judgments      results/judgments.csv                            (seconds)
-#   7  src.analysis (+ src.human_labels, src.human_analysis)  results/analysis/*.csv  (~10 min)
+#   7  src.analysis (+ src.human_labels, src.human_analysis)  results/analysis/*.csv  (~5 min)
 #   8  src.figures, src.tables results/figures/fig1-3, results/tables/*.tex     (seconds)
 # Times measured on a 10-core Apple M1 Pro.
 set -euo pipefail
@@ -47,9 +50,13 @@ fi
 step "0. tools and data";        bash scripts/setup_tools.sh
 step "1. load samples";          $PY -m src.load_samples
 if [ "$QUICK" = 1 ]; then
-  step "2. simulate (quick: 200)"; $PY -m src.simulate --limit 200
-  step "3. synth (quick: 50)";     $PY -m src.synth --nofsm --limit 50
-  echo; echo "quick run finished"; exit 0
+  # Write to results/work/ (not committed) so the committed CSVs are never touched and the
+  # tools really run even though every design is already measured in results/.
+  rm -f results/work/quick_sim.csv results/work/quick_hw_nofsm.csv
+  step "2. simulate (quick: 200 designs)"; $PY -m src.simulate --limit 200 --out results/work/quick_sim.csv
+  step "3. synth -nofsm (quick: 50 designs)"; $PY -m src.synth --nofsm --limit 50 --out results/work/quick_hw_nofsm.csv
+  step "check against committed results"; $PY scripts/check_quick.py
+  exit $?
 fi
 step "2. testbench check";       $PY -m src.simulate
 step "3. Yosys measurements";    $PY -m src.synth && $PY -m src.synth --nofsm

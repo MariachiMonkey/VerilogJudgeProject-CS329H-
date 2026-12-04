@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Download the external tools and datasets this project needs.
 #
-#   environments/oss-cad-suite/   Yosys + Icarus Verilog (OSS CAD Suite, pinned nightly build)
-#   Code/data/external/verilog-eval/   VerilogEval v2 problems, reference designs, testbenches
-#   Code/data/external/EAHC_CODE/      10 generated samples x 156 problems for 12 models
+#   ../environments/oss-cad-suite/  Yosys + Icarus Verilog (OSS CAD Suite, pinned build), next to the clone
+#   data/external/verilog-eval/     VerilogEval v2 problems, reference designs, testbenches
+#   data/external/EAHC_CODE/        generated samples (VerilogEval and ResBench) from the EAHC paper
 #
-# Usage (from anywhere):  bash Code/scripts/setup_tools.sh
+# Usage (from the repository root):  bash scripts/setup_tools.sh
+# Other platforms: OSS_CAD_PLATFORM=linux-x64 (or darwin-x64 for Intel Macs) bash scripts/setup_tools.sh
 # Safe to re-run: each step is skipped if its output already exists.
 #
 # Note: EAHC_CODE has no LICENSE file, so its samples are downloaded here and never committed.
