@@ -48,7 +48,8 @@ git status --short results/    # expected: nothing listed (every CSV, table and 
 For a 30-second check use `python -m src.analysis --boot 200`: point estimates are identical, but
 the intervals differ slightly and the committed tables in `results/` are overwritten
 (`git checkout results/` restores them). `python -m src.power --sims 10 --boot 20` runs the power
-simulation code in seconds (the committed `power.csv` uses the defaults, 200 x 200).
+simulation code in seconds; it overwrites the committed `power.csv` (defaults 200 x 200), so run
+`git checkout results/` afterwards.
 
 ## Full reproduction
 
