@@ -13,3 +13,6 @@ data/derived/
 # Judge-run console logs (large, not needed to reproduce)
 results/run_logs/
 results/run_logs_launcher*.txt
+
+# written by src.build_pairs from the downloaded EAHC samples (no license): never commit
+pairs_preview/

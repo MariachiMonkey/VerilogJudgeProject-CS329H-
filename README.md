@@ -148,7 +148,7 @@ Report figures and tables:
   data/external/            downloaded inputs (not committed)
   data/derived/             tables containing sample code (not committed)
   results/                  measurements, pairs (no code), judge replies, analysis, figures
-  pairs_preview/            every pair as judges saw it (contains sample code; see below)
+  pairs_preview/            every pair as judges saw it (written by stage 4; not committed, contains EAHC code)
 ```
 
 ## Method in brief
@@ -184,8 +184,8 @@ EAHC-generated code.
 - **EAHC generated samples** (https://github.com/NTDXYG/EAHC_CODE, commit 5b5e9ac) and **ResBench**
   problems (via EAHC; original at https://github.com/jultrishyyy/ResBench): neither repository has a LICENSE file. `setup_tools.sh` downloads them, and
   `data/` is never committed.
-- `pairs_preview/` contains EAHC-generated code. It is included only because this repository is
-  private and shared for grading. Do not redistribute it.
+- `pairs_preview/` would contain EAHC-generated code, so it is not committed. Stage 4
+  (`python -m src.build_pairs`, run by `scripts/reproduce.sh`) writes it from the downloaded samples.
 - OSS CAD Suite (Yosys, Icarus Verilog): pinned nightly 2026-11-12.
 
 ## Notes
