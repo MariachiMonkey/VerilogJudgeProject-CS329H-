@@ -26,6 +26,7 @@
 #   5  src.build_jobs (always) + src.run_judges (only with --call-judges)
 #   6  src.load_judgments      results/judgments.csv                            (seconds)
 #   7  src.analysis (+ src.human_labels, src.human_analysis)  results/analysis/*.csv  (~5 min)
+#   7c src.extra_analysis (follow-up tests, exploratory)      results/analysis/extra_*.csv (~2 min)
 #   8  src.figures, src.tables results/figures/fig1-3, results/tables/*.tex     (seconds)
 # Times measured on a 10-core Apple M1 Pro.
 set -euo pipefail
@@ -73,6 +74,7 @@ if [ "$CALL_JUDGES" = 1 ]; then
     bash scripts/run_all_judges.sh
 fi
 step "6. judgments table";       $PY -m src.load_judgments
-step "7. analysis";              $PY -m src.analysis && $PY -m src.human_labels && $PY -m src.human_analysis
+step "7. analysis";              $PY -m src.analysis && $PY -m src.human_labels && $PY -m src.human_analysis \
+                                 && $PY -m src.extra_analysis
 step "8. figures + tables";      $PY -m src.figures && $PY -m src.tables
 echo; echo "done"

@@ -91,6 +91,7 @@ again gives slightly different answers. That is why every raw reply is committed
 | 7. Analysis | `python -m src.analysis` | `results/analysis/*.csv` | ~5 min |
 | 7b. Human labels | `python -m src.human_labels`, `python -m src.human_analysis` | `data/derived/human_label_set.json`, `results/analysis/human_*.csv`, `results/tables/tab_human.tex` | seconds (after stage 4) |
 | 7c. Power (separate) | `python -m src.power` | `results/analysis/power.csv` | ~17 min |
+| 7c. Follow-up tests (exploratory, added after review) | `python -m src.extra_analysis` | `results/analysis/extra_*.csv`, `results/tables/tab_extra_tests.tex` | ~2 min |
 | 8. Figures + tables | `python -m src.figures`, `python -m src.tables` | `results/figures/`, `results/tables/*.tex` | seconds |
 | Cost | `python scripts/cost_report.py` | `results/analysis/cost.csv`, `results/tables/tab_cost.tex` | seconds |
 
@@ -110,6 +111,7 @@ Report figures and tables:
 | Effort test (appendix, exploratory) | `results/analysis/appendix_effort_eq1.csv` | `eq1_table` |
 | LaTeX tables (pairs, Eq. 1, position, robustness, effort) | `results/tables/tab_{pairs,eq1,eq1_full,position,robust,effort}.tex` | `src/tables.py` |
 | Valid / invalid / missing answers per judge | `results/analysis/validity.csv` | `validity_table` |
+| Follow-up tests B1-B4 (proven-equal fit on both benchmarks, best-of-5 details, consistency, prompt and benchmark differences) | `results/analysis/extra_b*.csv`, `results/tables/tab_extra_tests.tex` | `src/extra_analysis.py` |
 | Human labels (2 reviewers x 30 pairs) | `results/analysis/human_*.csv`, `results/tables/tab_human.tex` | `src/human_analysis.py` |
 | API cost per judge | `results/analysis/cost.csv`, `results/tables/tab_cost.tex` | `scripts/cost_report.py` |
 
@@ -139,6 +141,7 @@ Report figures and tables:
   src/power.py              power simulation on the real pair design (~17 min)
   src/human_labels.py       picks the 30 pairs shown to human reviewers (seed 329)
   src/human_analysis.py     human labels vs judges (rates, agreement, reasons)
+  src/extra_analysis.py     follow-up tests B1-B4 (exploratory, not in the pre-analysis plan)
   data/human_labels/        the two reviewers' anonymized answers (R1, R2), committed
   src/figures.py            report figures
   src/tables.py             report tables (LaTeX)
