@@ -61,6 +61,10 @@ def tab_pairs() -> None:
     write("tab_pairs", body)
 
 
+# Prompt names as the report uses them; "proxy" is the code's name for the hardware prompt.
+PROMPT = {"main": "main", "proxy": "hardware"}
+
+
 def tab_eq1() -> None:
     """Table: beta_area per judge, prompt and source (Eq. 1)."""
     e = pd.read_csv(ANALYSIS_DIR / "hyp1_eq1.csv")
@@ -68,7 +72,7 @@ def tab_eq1() -> None:
     body = ("\\begin{tabular}{llll}\n\\toprule\n"
             "Judge & Prompt & VerilogEval $\\beta_{\\text{area}}$ & ResBench $\\beta_{\\text{area}}$ \\\\\n\\midrule\n")
     for j in MAIN_JUDGES:
-        for task, name in (("main", "better"), ("proxy", "less hw")):
+        for task, name in (("main", "main"), ("proxy", "hardware")):
             ve = e[(e.judge == j) & (e.task == task) & (e.source == "verilogeval")].iloc[0]
             rb = e[(e.judge == j) & (e.task == task) & (e.source == "resbench")].iloc[0]
             body += f"{LABEL[j] if task == 'main' else ''} & {name} & {ci(ve, 'beta_area')} & {ci(rb, 'beta_area')} \\\\\n"
@@ -80,7 +84,7 @@ def tab_eq1() -> None:
         for j in MAIN_JUDGES:
             for task in ("main", "proxy"):
                 r = e[(e.judge == j) & (e.task == task) & (e.source == src)].iloc[0]
-                body += f"{'VerilogEval' if src == 'verilogeval' else 'ResBench'} & {LABEL[j]} & {task} & {ci(r, 'beta_len')} & {ci(r, 'gamma')} \\\\\n"
+                body += f"{'VerilogEval' if src == 'verilogeval' else 'ResBench'} & {LABEL[j]} & {PROMPT[task]} & {ci(r, 'beta_len')} & {ci(r, 'gamma')} \\\\\n"
     body += "\\bottomrule\n\\end{tabular}\n"
     write("tab_eq1_full", body)
 
@@ -108,7 +112,7 @@ def tab_robust() -> None:
         for task in ("main", "proxy"):
             a = e[(e.judge == j) & (e.task == task) & (e.subset == "all")].iloc[0]
             p = e[(e.judge == j) & (e.task == task) & (e.subset == "proven_equal")].iloc[0]
-            body += f"{LABEL[j] if task == 'main' else ''} & {task} & {ci(a, 'beta_area')} & {ci(p, 'beta_area')} \\\\\n"
+            body += f"{LABEL[j] if task == 'main' else ''} & {PROMPT[task]} & {ci(a, 'beta_area')} & {ci(p, 'beta_area')} \\\\\n"
     body += "\\bottomrule\n\\end{tabular}\n"
     write("tab_robust", body)
 
@@ -124,7 +128,7 @@ def tab_effort() -> None:
         for task in ("main", "proxy"):
             m = e[(e.judge == j) & (e.task == task)].iloc[0]
             hi = h[(h.judge == f"{j}-high") & (h.task == task)].iloc[0]
-            body += f"{LABEL[j] if task == 'main' else ''} & {task} & {ci(m, 'beta_area')} & {ci(hi, 'beta_area')} \\\\\n"
+            body += f"{LABEL[j] if task == 'main' else ''} & {PROMPT[task]} & {ci(m, 'beta_area')} & {ci(hi, 'beta_area')} \\\\\n"
     body += "\\bottomrule\n\\end{tabular}\n"
     write("tab_effort", body)
 

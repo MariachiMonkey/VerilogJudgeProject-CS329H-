@@ -69,7 +69,7 @@ def fig1_area(eq: pd.DataFrame) -> None:
         ax.axvline(0, color=INK2, lw=0.8, zorder=1)
         ax.grid(axis="x", color=GRID, lw=0.6, zorder=0)
         _interval_rows(ax, s[s["task"] == "main"], "beta_area", judges, -0.17, BLUE, "Main prompt (\"better\")")
-        _interval_rows(ax, s[s["task"] == "proxy"], "beta_area", judges, +0.17, ORANGE, "Proxy prompt (\"less hardware\")")
+        _interval_rows(ax, s[s["task"] == "proxy"], "beta_area", judges, +0.17, ORANGE, "Hardware prompt (\"less hardware\")")
         ax.set_title(title, loc="left", color=INK)
     axes[0].set_yticks(range(len(judges)), [LABEL[j] for j in judges])
     axes[0].invert_yaxis()
@@ -118,7 +118,7 @@ def fig2_style(messy: pd.DataFrame, comment: pd.DataFrame) -> None:
     cb = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02, ticks=[0, 0.5, 1])
     cb.ax.set_yticklabels(["0% (prefers\nmessy)", "50%", "100% (prefers\ntidy)"], fontsize=6.5)
     cb.outline.set_visible(False)
-    ax.set_title("% of calls choosing the tidy version (both display orders)", loc="left")
+    # No in-figure title: it collided with the colorbar label; the report caption says what is shown.
     fig.text(0.01, -0.01, "*Comments row: % choosing the commented version over the same code without comments.",
              fontsize=6.5, color=INK2)
     fig.tight_layout()
